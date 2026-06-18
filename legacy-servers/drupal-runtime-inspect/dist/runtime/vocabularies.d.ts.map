@@ -1,0 +1,1 @@
+{"version":3,"file":"vocabularies.d.ts","sourceRoot":"","sources":["../../src/runtime/vocabularies.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,YAAY,EAAE,KAAK,oBAAoB,EAAE,MAAM,gCAAgC,CAAC;AAEzF,qBAAa,iBAAiB;IAChB,OAAO,CAAC,MAAM;gBAAN,MAAM,EAAE,YAAY;IAElC,gBAAgB,IAAI,OAAO,CAAC,oBAAoB,EAAE,CAAC;CAe1D"}

@@ -1,0 +1,21 @@
+import { homedir } from 'node:os';
+import { resolve } from 'node:path';
+import { SCHEMA_VERSION, DEFAULT_EMBED_MODEL, DEFAULT_RERANK_MODEL } from './constants.js';
+export function getConfig() {
+    return {
+        dataRoot: resolve(process.env['LOCAL_VECTOR_SEARCH_DATA_ROOT'] ??
+            `${homedir()}/.agent-forge/local-memory-search`),
+        defaultProjectPath: resolve(process.env['LOCAL_VECTOR_SEARCH_DEFAULT_PROJECT'] ?? process.cwd()),
+        ollamaBaseUrl: process.env['OLLAMA_BASE_URL'] ?? 'http://127.0.0.1:11434',
+        embedModel: process.env['EMBED_MODEL'] ?? DEFAULT_EMBED_MODEL,
+        rerankModel: process.env['RERANK_MODEL'] ?? DEFAULT_RERANK_MODEL,
+        schemaVersion: SCHEMA_VERSION,
+    };
+}
+/** Resolve the effective project path: explicit arg → default → throw-friendly empty. */
+export function resolveProjectPath(projectPath) {
+    const raw = projectPath?.trim();
+    if (raw)
+        return resolve(raw);
+    return getConfig().defaultProjectPath;
+}

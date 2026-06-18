@@ -1,0 +1,16 @@
+import { makeStartIndexingTool } from './startIndexing.js';
+import { makePauseIndexingTool } from './pauseIndexing.js';
+import { makeResumeIndexingTool } from './resumeIndexing.js';
+import { makeGetIndexingStatusTool } from './getIndexingStatus.js';
+import { makeDoctorIndexTool } from './doctorIndex.js';
+import { makeDeleteProjectIndexTool } from './deleteProjectIndex.js';
+export function createIndexerTools(coordinator) {
+    return [
+        makeStartIndexingTool(coordinator),
+        makePauseIndexingTool(coordinator),
+        makeResumeIndexingTool(coordinator),
+        makeGetIndexingStatusTool(coordinator),
+        makeDoctorIndexTool(),
+        makeDeleteProjectIndexTool(),
+    ];
+}
