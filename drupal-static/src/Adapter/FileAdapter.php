@@ -25,6 +25,8 @@ class FileAdapter {
         } else {
             if (is_dir($this->projectRoot . '/web/core')) {
                 $this->drupalRoot = $this->projectRoot . '/web';
+            } elseif (is_dir($this->projectRoot . '/docroot/core')) {
+                $this->drupalRoot = $this->projectRoot . '/docroot';
             } else {
                 $this->drupalRoot = $this->projectRoot;
             }
