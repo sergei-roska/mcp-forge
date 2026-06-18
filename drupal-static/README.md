@@ -37,7 +37,7 @@ To connect this server to your MCP client (e.g., Claude Desktop, Gemini Code Ass
   "mcpServers": {
     "drupal-static": {
       "command": "php",
-      "args": ["/home/sr/Projects/Workspace/mcp-forge/drupal-static/bin/server.php"],
+      "args": ["/path/to/mcp-forge/drupal-static/bin/server.php"],
       "env": {
         "PROJECT_ROOT": "/path/to/your/drupal/project",
         "DRUPAL_ROOT": "/path/to/your/drupal/project/web"
