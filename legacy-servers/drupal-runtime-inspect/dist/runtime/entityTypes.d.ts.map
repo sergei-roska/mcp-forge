@@ -1,1 +1,0 @@
-{"version":3,"file":"entityTypes.d.ts","sourceRoot":"","sources":["../../src/runtime/entityTypes.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,YAAY,EAAE,KAAK,oBAAoB,EAAE,MAAM,gCAAgC,CAAC;AAEzF,qBAAa,iBAAiB;IAChB,OAAO,CAAC,MAAM;gBAAN,MAAM,EAAE,YAAY;IAElC,eAAe,IAAI,OAAO,CAAC,oBAAoB,EAAE,CAAC;CAqBzD"}

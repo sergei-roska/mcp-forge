@@ -1,1 +1,0 @@
-{"version":3,"file":"routes.js","sourceRoot":"","sources":["../../src/runtime/routes.ts"],"names":[],"mappings":"AASA,MAAM,OAAO,YAAY;IACH;IAApB,YAAoB,MAAoB;QAApB,WAAM,GAAN,MAAM,CAAc;IAAG,CAAC;IAE5C,KAAK,CAAC,UAAU,CAAC,UAA8B,EAAE;QAC/C,KAAK,IAAI,CAAC,MAAM,CAAC;QACjB,KAAK,OAAO,CAAC;QACb,OAAO,EAAE,CAAC;IACZ,CAAC;CACF"}

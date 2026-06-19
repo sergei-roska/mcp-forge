@@ -1,1 +1,0 @@
-{"version":3,"file":"plugins.js","sourceRoot":"","sources":["../../src/runtime/plugins.ts"],"names":[],"mappings":"AAOA,MAAM,OAAO,aAAa;IACJ;IAApB,YAAoB,MAAoB;QAApB,WAAM,GAAN,MAAM,CAAc;IAAG,CAAC;IAE5C,KAAK,CAAC,WAAW,CAAC,UAAkB,EAAE,UAA+B,EAAE;QACrE,KAAK,IAAI,CAAC,MAAM,CAAC;QACjB,KAAK,UAAU,CAAC;QAChB,KAAK,OAAO,CAAC;QACb,OAAO,EAAE,CAAC;IACZ,CAAC;CACF"}

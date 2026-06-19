@@ -1,1 +1,0 @@
-{"version":3,"file":"menus.d.ts","sourceRoot":"","sources":["../../src/runtime/menus.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,YAAY,EAAE,KAAK,cAAc,EAAE,MAAM,gCAAgC,CAAC;AAEnF,qBAAa,WAAW;IACV,OAAO,CAAC,MAAM;gBAAN,MAAM,EAAE,YAAY;IAElC,SAAS,IAAI,OAAO,CAAC,cAAc,EAAE,CAAC;CAI7C"}

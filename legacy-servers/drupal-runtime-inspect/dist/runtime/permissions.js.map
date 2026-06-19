@@ -1,1 +1,0 @@
-{"version":3,"file":"permissions.js","sourceRoot":"","sources":["../../src/runtime/permissions.ts"],"names":[],"mappings":"AAQA,MAAM,OAAO,iBAAiB;IACR;IAApB,YAAoB,MAAoB;QAApB,WAAM,GAAN,MAAM,CAAc;IAAG,CAAC;IAE5C,KAAK,CAAC,eAAe,CAAC,UAAmC,EAAE;QACzD,KAAK,IAAI,CAAC,MAAM,CAAC;QACjB,KAAK,OAAO,CAAC;QACb,OAAO,EAAE,CAAC;IACZ,CAAC;CACF"}

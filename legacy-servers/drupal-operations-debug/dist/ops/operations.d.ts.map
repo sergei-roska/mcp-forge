@@ -1,1 +1,0 @@
-{"version":3,"file":"operations.d.ts","sourceRoot":"","sources":["../../src/ops/operations.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,YAAY,EAAE,MAAM,gCAAgC,CAAC;AAE9D,qBAAa,iBAAiB;IAChB,OAAO,CAAC,MAAM;gBAAN,MAAM,EAAE,YAAY;IAElC,WAAW,CAAC,OAAO,GAAE,GAAQ;;;;;IAY7B,aAAa;;;;IAIb,YAAY;;;;IAIZ,gBAAgB;;;;;IAShB,qBAAqB;;;;CAO5B"}
