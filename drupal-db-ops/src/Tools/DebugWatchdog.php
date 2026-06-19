@@ -19,21 +19,21 @@ class DebugWatchdog {
     }
 
     public function execute(
-        #[Schema(description: "Specific watchdog entry ID to retrieve")]
+        #[Schema(description: "Specific log entry ID (WID).")]
         ?int $wid = null,
-        #[Schema(description: "Filter by severity level (0=Emergency, 1=Alert, 2=Critical, 3=Error, 4=Warning, 5=Notice, 6=Info, 7=Debug)")]
+        #[Schema(description: "Filter by severity (0=Emergency..7=Debug).")]
         ?string $severity = null,
-        #[Schema(description: "Filter by log type/channel")]
+        #[Schema(description: "Filter by log type/channel.")]
         ?string $type = null,
-        #[Schema(description: "Search string in message text")]
+        #[Schema(description: "Substring search for message text.")]
         ?string $query = null,
-        #[Schema(description: "Return entries since this datetime (e.g. 2026-01-01 or -1 hour)")]
+        #[Schema(description: "Filter entries since datetime (e.g., -1 hour, 2026-01-01).")]
         ?string $since = null,
-        #[Schema(description: "Return entries until this datetime")]
+        #[Schema(description: "Filter entries until datetime.")]
         ?string $until = null,
-        #[Schema(description: "Filter by user ID")]
+        #[Schema(description: "Filter by user ID.")]
         ?int $uid = null,
-        #[Schema(description: "Maximum number of entries to return")]
+        #[Schema(description: "Max entries to return.")]
         ?int $limit = 50
     ): array {
         try {

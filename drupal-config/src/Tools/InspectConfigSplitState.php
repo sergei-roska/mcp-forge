@@ -14,7 +14,7 @@ class InspectConfigSplitState {
     }
 
     public function execute(
-        #[Schema(description: "Filter by split name")]
+        #[Schema(description: "Name of a specific split to inspect. If omitted, returns all splits.")]
         ?string $split_name = null
     ): array {
         try {

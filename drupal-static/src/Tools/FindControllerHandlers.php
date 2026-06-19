@@ -15,9 +15,9 @@ class FindControllerHandlers {
     }
 
     public function execute(
-        #[Schema(description: "Specific route name to trace")]
+        #[Schema(description: "Optional exact Drupal route name (e.g., 'entity.node.canonical') to trace to its controller class and method.")]
         ?string $route_name = null,
-        #[Schema(description: "Path substring (e.g. /node/) to search")]
+        #[Schema(description: "Optional URL path substring (e.g., '/node/{node}') to filter route definitions. Case-insensitive.")]
         ?string $path = null
     ): array {
         try {

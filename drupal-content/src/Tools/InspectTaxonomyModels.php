@@ -15,7 +15,7 @@ class InspectTaxonomyModels {
     }
 
     public function execute(
-        #[Schema(description: "Optional vocabulary to filter by.")]
+        #[Schema(description: "Vocabulary machine name to filter by.")]
         ?string $vocabulary = null,
         // Shared Args
         ?int $limit = 50,

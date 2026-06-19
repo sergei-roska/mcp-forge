@@ -20,9 +20,9 @@ class DebugRuntimeHealth {
     }
 
     public function execute(
-        #[Schema(description: "Include domain-level breakdown (env, updates, cron)")]
+        #[Schema(description: "Include status details per domain (env, updates, cron).")]
         ?bool $include_domains = false,
-        #[Schema(description: "Include actionable recommendations for any alerts")]
+        #[Schema(description: "Include suggested actions for warnings/errors.")]
         ?bool $include_recommendations = false
     ): array {
         try {

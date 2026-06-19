@@ -15,9 +15,9 @@ class OpenPageSession {
     }
 
     public function execute(
-        #[Schema(description: "URL to open in the browser.")]
+        #[Schema(description: "Target URL to open.")]
         string $url,
-        #[Schema(description: "When to consider navigation done: load, domcontentloaded, networkidle, commit.")]
+        #[Schema(description: "Navigation wait condition: load, domcontentloaded, networkidle, or commit.")]
         ?string $wait_until = 'networkidle',
         #[Schema(description: "Viewport width in pixels.")]
         ?int $width = 1280,

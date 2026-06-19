@@ -15,9 +15,9 @@ class InspectLayout {
     }
 
     public function execute(
-        #[Schema(description: "Session ID returned by open_page_session.")]
+        #[Schema(description: "Active browser session ID.")]
         string $session_id,
-        #[Schema(description: "List of CSS selectors to inspect for bounding box and computed styles.")]
+        #[Schema(description: "List of CSS selectors to inspect.")]
         array $selectors
     ): array {
         try {

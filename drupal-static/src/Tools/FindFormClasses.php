@@ -15,7 +15,7 @@ class FindFormClasses {
     }
 
     public function execute(
-        #[Schema(description: "Full or short class name of the form to locate")]
+        #[Schema(description: "Short class name (e.g., 'SystemMaintenanceForm') or fully qualified namespace of the Drupal form class to locate.")]
         string $class_name
     ): array {
         try {

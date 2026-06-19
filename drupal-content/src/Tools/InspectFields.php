@@ -15,9 +15,9 @@ class InspectFields {
     }
 
     public function execute(
-        #[Schema(description: "Target entity type ID (e.g. node, media).")]
+        #[Schema(description: "Entity type machine name (e.g. node, media).")]
         string $entity_type_id,
-        #[Schema(description: "Target bundle name (optional).")]
+        #[Schema(description: "Bundle machine name; omit to get base fields only.")]
         ?string $bundle = null,
         // Shared Args
         ?int $limit = 50,

@@ -21,9 +21,9 @@ class DiffActiveVsSync {
     }
 
     public function execute(
-        #[Schema(description: "Full config name to diff (e.g. system.site)")]
+        #[Schema(description: "Name of the config object to compare.")]
         string $config_name,
-        #[Schema(description: "Include full data snapshot in the result")]
+        #[Schema(description: "Include raw data representation of both sides.")]
         bool $include_patch = false
     ): array {
         try {

@@ -15,9 +15,9 @@ class InspectTranslation {
     }
 
     public function execute(
-        #[Schema(description: "Entity type ID.")]
+        #[Schema(description: "Entity type machine name (e.g. node, media).")]
         string $entity_type_id,
-        #[Schema(description: "Filter by bundle.")]
+        #[Schema(description: "Bundle machine name (required when entity type uses bundles).")]
         ?string $bundle = null
     ): array {
         try {

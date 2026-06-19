@@ -15,9 +15,9 @@ class InspectModeration {
     }
 
     public function execute(
-        #[Schema(description: "Entity type ID.")]
+        #[Schema(description: "Entity type machine name (e.g. node).")]
         string $entity_type_id,
-        #[Schema(description: "Filter by bundle.")]
+        #[Schema(description: "Bundle machine name (required — moderation is configured per bundle).")]
         ?string $bundle = null
     ): array {
         try {

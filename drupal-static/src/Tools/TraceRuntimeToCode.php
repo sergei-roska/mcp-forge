@@ -15,13 +15,13 @@ class TraceRuntimeToCode {
     }
 
     public function execute(
-        #[Schema(description: "Domain type (route, service, hook, preprocess, plugin, form_class, entity_bundle)")]
+        #[Schema(description: "The type of runtime component to trace. Allowed values: 'route', 'service', 'hook', 'preprocess', 'plugin', 'form_class', 'entity_bundle'.")]
         string $domain,
-        #[Schema(description: "Symbol name to trace (e.g. system.site, node_insert)")]
+        #[Schema(description: "The name of the symbol to trace (e.g., 'entity.node.canonical' for a route, 'current_user' for a service, 'node_insert' for a hook).")]
         string $identifier,
-        #[Schema(description: "Extra filter context")]
+        #[Schema(description: "Optional secondary context filter (e.g., the theme name when tracing 'preprocess' hook, or plugin type when tracing 'plugin').")]
         ?string $secondary_identifier = null,
-        #[Schema(description: "Maximum number of ranked locations to return")]
+        #[Schema(description: "Maximum number of ranked code locations to return.")]
         int $limit = 5
     ): array {
         try {

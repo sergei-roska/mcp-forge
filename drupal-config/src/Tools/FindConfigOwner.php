@@ -14,7 +14,7 @@ class FindConfigOwner {
     }
 
     public function execute(
-        #[Schema(description: "Full config name to trace ownership for")]
+        #[Schema(description: "Name of the configuration object to find the owner for.")]
         string $config_name
     ): array {
         try {

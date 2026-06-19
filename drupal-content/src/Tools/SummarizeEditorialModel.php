@@ -15,9 +15,9 @@ class SummarizeEditorialModel {
     }
 
     public function execute(
-        #[Schema(description: "Domain (node, media, taxonomy).")]
+        #[Schema(description: "Entity type machine name (e.g. node, media, taxonomy_term).")]
         string $entity_type_id,
-        #[Schema(description: "Focus on a specific bundle.")]
+        #[Schema(description: "Bundle machine name; omit for entity-wide summary.")]
         ?string $bundle = null
     ): array {
         try {

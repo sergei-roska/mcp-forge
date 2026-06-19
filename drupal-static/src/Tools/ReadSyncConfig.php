@@ -15,9 +15,9 @@ class ReadSyncConfig {
     }
 
     public function execute(
-        #[Schema(description: "Filter by configuration name (exact or prefix)")]
+        #[Schema(description: "Optional exact name or prefix (e.g., 'system.site', 'node.type.') of the configuration files to filter by.")]
         ?string $config_name = null,
-        #[Schema(description: "Filter by file pattern")]
+        #[Schema(description: "Optional case-insensitive substring filter for configuration filenames.")]
         ?string $pattern = null,
         // Shared Args
         ?int $limit = 50,

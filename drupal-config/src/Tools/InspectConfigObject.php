@@ -16,11 +16,11 @@ class InspectConfigObject {
     }
 
     public function execute(
-        #[Schema(description: "Full config name (e.g. system.site, node.type.article)")]
+        #[Schema(description: "Name of the configuration object (e.g., 'system.site').")]
         string $config_name,
-        #[Schema(description: "Target storage (active, sync, or both)")]
+        #[Schema(description: "Storage source to read from: 'active', 'sync', or 'both'.")]
         string $source = 'active',
-        #[Schema(description: "Include settings.php configuration overrides (active only)")]
+        #[Schema(description: "Set to true to include runtime overrides from settings.php (active storage only).")]
         bool $include_overrides = true
     ): array {
         try {

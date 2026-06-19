@@ -19,11 +19,11 @@ class DebugQueueState {
     }
 
     public function execute(
-        #[Schema(description: "Filter results to a specific queue name")]
+        #[Schema(description: "Filter to specific queue.")]
         ?string $queue_name = null,
-        #[Schema(description: "Include count of currently claimed (in-progress) items")]
+        #[Schema(description: "Include count of active/claimed in-progress items.")]
         ?bool $include_claimed = false,
-        #[Schema(description: "Include samples of failed/stale items")]
+        #[Schema(description: "Include sample records of failed or stale queue items.")]
         ?bool $include_failed_samples = false
     ): array {
         try {

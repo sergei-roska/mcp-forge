@@ -15,7 +15,7 @@ class FindEventSubscribers {
     }
 
     public function execute(
-        #[Schema(description: "Target event name to filter subscribers")]
+        #[Schema(description: "Optional case-insensitive substring of a Symfony event name (e.g. 'kernel.request', 'config.save') to filter subscribers.")]
         ?string $event_name = null
     ): array {
         try {

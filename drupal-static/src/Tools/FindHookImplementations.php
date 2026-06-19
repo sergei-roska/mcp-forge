@@ -15,11 +15,11 @@ class FindHookImplementations {
     }
 
     public function execute(
-        #[Schema(description: "Hook name (e.g. node_insert, form_alter)")]
+        #[Schema(description: "The name of the hook suffix without 'hook_' prefix (e.g., 'node_insert', 'form_alter', 'theme').")]
         string $hook_name,
-        #[Schema(description: "Filter by module name")]
+        #[Schema(description: "Optional machine name of a specific module to limit the search (e.g., 'system').")]
         ?string $module = null,
-        #[Schema(description: "Limit the number of results")]
+        #[Schema(description: "Optional limit for the number of matching hook implementations returned.")]
         ?int $limit = null
     ): array {
         try {

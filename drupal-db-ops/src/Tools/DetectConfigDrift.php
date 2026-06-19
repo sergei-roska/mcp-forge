@@ -24,7 +24,7 @@ class DetectConfigDrift {
     }
 
     public function execute(
-        #[Schema(description: "Optional prefix to filter config names (e.g. node, field.storage)")]
+        #[Schema(description: "Filter config names by prefix (e.g., node.type.).")]
         ?string $prefix = null,
         // Shared Args
         ?int $limit = 50,

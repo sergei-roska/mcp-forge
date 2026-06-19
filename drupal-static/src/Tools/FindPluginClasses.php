@@ -15,9 +15,9 @@ class FindPluginClasses {
     }
 
     public function execute(
-        #[Schema(description: "Plugin type directory or namespace (e.g. Block, FieldWidget)")]
+        #[Schema(description: "Optional case-insensitive substring of the plugin folder or namespace (e.g., 'Block', 'FieldFormatter', 'QueueWorker').")]
         ?string $plugin_type = null,
-        #[Schema(description: "Specific plugin identifier to locate")]
+        #[Schema(description: "Optional case-insensitive substring of the plugin ID (declared via annotations/attributes, e.g., 'user_login_block') to find.")]
         ?string $plugin_id = null
     ): array {
         try {

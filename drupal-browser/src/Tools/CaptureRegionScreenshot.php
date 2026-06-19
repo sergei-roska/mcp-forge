@@ -15,17 +15,17 @@ class CaptureRegionScreenshot {
     }
 
     public function execute(
-        #[Schema(description: "Session ID returned by open_page_session.")]
+        #[Schema(description: "Active browser session ID.")]
         string $session_id,
-        #[Schema(description: "CSS selector to screenshot the bounding box of. Takes priority over x/y/width/height.")]
+        #[Schema(description: "CSS selector to screenshot. Overrides pixel coordinates.")]
         ?string $selector = null,
-        #[Schema(description: "Left edge of the region in pixels (used when selector is not provided).")]
+        #[Schema(description: "Region left offset in pixels (ignored if selector is provided).")]
         ?int $x = null,
-        #[Schema(description: "Top edge of the region in pixels (used when selector is not provided).")]
+        #[Schema(description: "Region top offset in pixels (ignored if selector is provided).")]
         ?int $y = null,
-        #[Schema(description: "Width of the region in pixels (used when selector is not provided).")]
+        #[Schema(description: "Region width in pixels (ignored if selector is provided).")]
         ?int $width = null,
-        #[Schema(description: "Height of the region in pixels (used when selector is not provided).")]
+        #[Schema(description: "Region height in pixels (ignored if selector is provided).")]
         ?int $height = null
     ): array {
         try {

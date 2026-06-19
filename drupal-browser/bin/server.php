@@ -38,10 +38,10 @@ $openPageSession = new OpenPageSession($adapter);
 $server->addTool(
     callback: [$openPageSession, 'execute'],
     name: 'open_page_session',
-    description: 'Open a browser session at the given URL and return a session ID for subsequent tool calls.',
+    description: 'Open a browser session at a URL. Returns a session_id for subsequent tools.',
     inputSchema: [
-        'url'        => ['type' => 'string', 'description' => 'URL to open in the browser.'],
-        'wait_until' => ['type' => 'string', 'description' => 'When to consider navigation done: load, domcontentloaded, networkidle, commit.'],
+        'url'        => ['type' => 'string', 'description' => 'Target URL to open.'],
+        'wait_until' => ['type' => 'string', 'description' => 'Navigation wait condition: load, domcontentloaded, networkidle, or commit.'],
         'width'      => ['type' => 'integer', 'description' => 'Viewport width in pixels.'],
         'height'     => ['type' => 'integer', 'description' => 'Viewport height in pixels.'],
     ]
@@ -51,9 +51,9 @@ $captureFullPageScreenshot = new CaptureFullPageScreenshot($adapter);
 $server->addTool(
     callback: [$captureFullPageScreenshot, 'execute'],
     name: 'capture_full_page_screenshot',
-    description: 'Capture a full-page screenshot (scrolled height) of the session page and return the file path.',
+    description: 'Save screenshot of entire page height. Returns file path.',
     inputSchema: [
-        'session_id' => ['type' => 'string', 'description' => 'Session ID returned by open_page_session.'],
+        'session_id' => ['type' => 'string', 'description' => 'Active browser session ID.'],
     ]
 );
 
@@ -61,9 +61,9 @@ $captureViewportScreenshot = new CaptureViewportScreenshot($adapter);
 $server->addTool(
     callback: [$captureViewportScreenshot, 'execute'],
     name: 'capture_viewport_screenshot',
-    description: 'Capture a viewport-only screenshot of the session page and return the file path.',
+    description: 'Save screenshot of visible viewport area. Returns file path.',
     inputSchema: [
-        'session_id' => ['type' => 'string', 'description' => 'Session ID returned by open_page_session.'],
+        'session_id' => ['type' => 'string', 'description' => 'Active browser session ID.'],
     ]
 );
 
@@ -71,14 +71,14 @@ $captureRegionScreenshot = new CaptureRegionScreenshot($adapter);
 $server->addTool(
     callback: [$captureRegionScreenshot, 'execute'],
     name: 'capture_region_screenshot',
-    description: 'Capture a screenshot of a specific region (by CSS selector or x/y/width/height coordinates) and return the file path.',
+    description: 'Save screenshot of element bounding box or specific pixel region. Returns file path.',
     inputSchema: [
-        'session_id' => ['type' => 'string', 'description' => 'Session ID returned by open_page_session.'],
-        'selector'   => ['type' => 'string', 'description' => 'CSS selector to screenshot the bounding box of. Takes priority over x/y/width/height.'],
-        'x'          => ['type' => 'integer', 'description' => 'Left edge of the region in pixels (used when selector is not provided).'],
-        'y'          => ['type' => 'integer', 'description' => 'Top edge of the region in pixels (used when selector is not provided).'],
-        'width'      => ['type' => 'integer', 'description' => 'Width of the region in pixels (used when selector is not provided).'],
-        'height'     => ['type' => 'integer', 'description' => 'Height of the region in pixels (used when selector is not provided).'],
+        'session_id' => ['type' => 'string', 'description' => 'Active browser session ID.'],
+        'selector'   => ['type' => 'string', 'description' => 'CSS selector to screenshot. Overrides pixel coordinates.'],
+        'x'          => ['type' => 'integer', 'description' => 'Region left offset in pixels (ignored if selector is provided).'],
+        'y'          => ['type' => 'integer', 'description' => 'Region top offset in pixels (ignored if selector is provided).'],
+        'width'      => ['type' => 'integer', 'description' => 'Region width in pixels (ignored if selector is provided).'],
+        'height'     => ['type' => 'integer', 'description' => 'Region height in pixels (ignored if selector is provided).'],
     ]
 );
 
@@ -86,11 +86,11 @@ $inspectDomExcerpt = new InspectDomExcerpt($adapter);
 $server->addTool(
     callback: [$inspectDomExcerpt, 'execute'],
     name: 'inspect_dom_excerpt',
-    description: 'Extract an HTML excerpt from a DOM element matched by a CSS selector.',
+    description: 'Extract HTML content from an element matching a CSS selector.',
     inputSchema: [
-        'session_id'         => ['type' => 'string', 'description' => 'Session ID returned by open_page_session.'],
-        'selector'           => ['type' => 'string', 'description' => 'CSS selector of the element to extract HTML from.'],
-        'max_chars'          => ['type' => 'integer', 'description' => 'Maximum number of characters to return from the HTML.'],
+        'session_id'         => ['type' => 'string', 'description' => 'Active browser session ID.'],
+        'selector'           => ['type' => 'string', 'description' => 'CSS selector of target element.'],
+        'max_chars'          => ['type' => 'integer', 'description' => 'Limit total returned HTML character count.'],
         'include_outer_html' => ['type' => 'boolean', 'description' => 'Return outerHTML instead of innerHTML.'],
     ]
 );
@@ -99,9 +99,9 @@ $inspectLayout = new InspectLayout($adapter);
 $server->addTool(
     callback: [$inspectLayout, 'execute'],
     name: 'inspect_layout',
-    description: 'Inspect bounding box and computed CSS styles for a list of CSS selectors.',
+    description: 'Get bounding boxes and computed CSS styles for a list of selectors.',
     inputSchema: [
-        'session_id' => ['type' => 'string', 'description' => 'Session ID returned by open_page_session.'],
+        'session_id' => ['type' => 'string', 'description' => 'Active browser session ID.'],
         'selectors'  => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'List of CSS selectors to inspect.'],
     ]
 );
@@ -110,10 +110,10 @@ $capturePageSnapshot = new CapturePageSnapshot($adapter);
 $server->addTool(
     callback: [$capturePageSnapshot, 'execute'],
     name: 'capture_page_snapshot',
-    description: 'Capture a lightweight DOM snapshot: tag, id, classes, and text preview for each node up to max_nodes.',
+    description: 'Get lightweight DOM tree: tag, ID, classes, and text preview for nodes.',
     inputSchema: [
-        'session_id' => ['type' => 'string', 'description' => 'Session ID returned by open_page_session.'],
-        'max_nodes'  => ['type' => 'integer', 'description' => 'Maximum number of DOM nodes to include in the snapshot.'],
+        'session_id' => ['type' => 'string', 'description' => 'Active browser session ID.'],
+        'max_nodes'  => ['type' => 'integer', 'description' => 'Maximum number of DOM nodes to include in snapshot.'],
     ]
 );
 
@@ -121,9 +121,9 @@ $closePageSession = new ClosePageSession($adapter);
 $server->addTool(
     callback: [$closePageSession, 'execute'],
     name: 'close_page_session',
-    description: 'Close a browser session and release its resources.',
+    description: 'Close a browser session and release resources.',
     inputSchema: [
-        'session_id' => ['type' => 'string', 'description' => 'Session ID to close.'],
+        'session_id' => ['type' => 'string', 'description' => 'Active browser session ID.'],
     ]
 );
 

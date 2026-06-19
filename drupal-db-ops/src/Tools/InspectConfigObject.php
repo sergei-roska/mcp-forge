@@ -22,9 +22,9 @@ class InspectConfigObject {
     }
 
     public function execute(
-        #[Schema(description: "Full config name (e.g. system.site, node.type.article)")]
+        #[Schema(description: "Name of the config object (e.g., system.site).")]
         string $config_name,
-        #[Schema(description: "Target storage source: active (DB config table) or sync (config/sync files). Default: active")]
+        #[Schema(description: "Source storage: active (DB), sync (files), or both.")]
         string $source = 'active'
     ): array {
         try {

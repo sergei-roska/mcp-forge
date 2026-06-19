@@ -15,9 +15,9 @@ class InspectRevisioning {
     }
 
     public function execute(
-        #[Schema(description: "Entity type ID.")]
+        #[Schema(description: "Entity type machine name (e.g. node, media).")]
         string $entity_type_id,
-        #[Schema(description: "Filter by bundle.")]
+        #[Schema(description: "Bundle machine name (unused; reserved for future scoping).")]
         ?string $bundle = null
     ): array {
         try {

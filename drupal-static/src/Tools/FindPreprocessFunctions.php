@@ -15,9 +15,9 @@ class FindPreprocessFunctions {
     }
 
     public function execute(
-        #[Schema(description: "Base hook name (e.g. node, page)")]
+        #[Schema(description: "Optional base theme hook name (e.g. 'node', 'page', 'block') to filter preprocess function names.")]
         ?string $hook = null,
-        #[Schema(description: "Theme/Module name to limit the search")]
+        #[Schema(description: "Optional theme or module name prefix (e.g. 'classy', 'my_custom_theme') to limit the search.")]
         ?string $theme = null
     ): array {
         try {

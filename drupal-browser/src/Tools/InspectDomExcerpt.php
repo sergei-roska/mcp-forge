@@ -15,11 +15,11 @@ class InspectDomExcerpt {
     }
 
     public function execute(
-        #[Schema(description: "Session ID returned by open_page_session.")]
+        #[Schema(description: "Active browser session ID.")]
         string $session_id,
-        #[Schema(description: "CSS selector of the element to extract HTML from.")]
+        #[Schema(description: "CSS selector of target element.")]
         ?string $selector = 'body',
-        #[Schema(description: "Maximum number of characters to return from the HTML.")]
+        #[Schema(description: "Limit total returned HTML character count.")]
         ?int $max_chars = 2000,
         #[Schema(description: "Return outerHTML instead of innerHTML.")]
         ?bool $include_outer_html = false

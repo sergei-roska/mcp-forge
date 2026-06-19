@@ -14,7 +14,7 @@ class InspectRecipeState {
     }
 
     public function execute(
-        #[Schema(description: "Filter by recipe name")]
+        #[Schema(description: "Name of a specific recipe to inspect. If omitted, returns all.")]
         ?string $recipe_name = null
     ): array {
         try {

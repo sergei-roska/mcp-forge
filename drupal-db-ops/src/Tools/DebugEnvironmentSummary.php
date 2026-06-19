@@ -21,7 +21,7 @@ class DebugEnvironmentSummary {
     }
 
     public function execute(
-        #[Schema(description: "Include PHP version, DB driver, and connection info")]
+        #[Schema(description: "Include PHP, database server, host, and client versions.")]
         ?bool $include_runtime_versions = false
     ): array {
         try {

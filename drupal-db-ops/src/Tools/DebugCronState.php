@@ -22,7 +22,7 @@ class DebugCronState {
     }
 
     public function execute(
-        #[Schema(description: "Include recent cron run log entries from watchdog")]
+        #[Schema(description: "Include watchdog logs for recent cron runs.")]
         ?bool $include_recent_runs = false
     ): array {
         try {

@@ -15,9 +15,9 @@ class InspectDisplayModes {
     }
 
     public function execute(
-        #[Schema(description: "Entity type ID.")]
+        #[Schema(description: "Entity type machine name (e.g. node, media, taxonomy_term).")]
         string $entity_type_id,
-        #[Schema(description: "Filter by bundle.")]
+        #[Schema(description: "Bundle machine name to scope to bundle-specific display modes.")]
         ?string $bundle = null
     ): array {
         try {

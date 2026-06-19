@@ -118,10 +118,10 @@ $readSyncConfig = new ReadSyncConfig($adapter);
 $server->addTool(
     callback: [$readSyncConfig, 'execute'],
     name: 'read_sync_config',
-    description: 'Reads config/sync/*.yml from disk. The static half of the stereo view vs active config.',
+    description: 'Reads config/sync/*.yml files statically from disk. Represents the target state in Git vs the active DB state.',
     inputSchema: SharedArgsSchema::merge([
-        'config_name' => ['type' => 'string', 'description' => 'Filter by configuration name (exact or prefix)'],
-        'pattern' => ['type' => 'string', 'description' => 'Filter by file pattern']
+        'config_name' => ['type' => 'string', 'description' => 'Optional exact name or prefix (e.g., "system.site", "node.type.") of the configuration files to filter by.'],
+        'pattern' => ['type' => 'string', 'description' => 'Optional case-insensitive substring filter for configuration filenames.']
     ])
 );
 

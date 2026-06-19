@@ -15,9 +15,9 @@ class CapturePageSnapshot {
     }
 
     public function execute(
-        #[Schema(description: "Session ID returned by open_page_session.")]
+        #[Schema(description: "Active browser session ID.")]
         string $session_id,
-        #[Schema(description: "Maximum number of DOM nodes to include in the snapshot.")]
+        #[Schema(description: "Maximum number of DOM nodes to include in snapshot.")]
         ?int $max_nodes = 100
     ): array {
         try {

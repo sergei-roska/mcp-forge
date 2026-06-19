@@ -15,9 +15,9 @@ class InspectFieldUsage {
     }
 
     public function execute(
-        #[Schema(description: "Target entity type (e.g. node, media).")]
+        #[Schema(description: "Entity type machine name (e.g. node, media, taxonomy_term).")]
         string $entity_type_id,
-        #[Schema(description: "Filter by bundle.")]
+        #[Schema(description: "Bundle machine name to scope field lookup.")]
         ?string $bundle = null,
         // Shared Args
         ?int $limit = 50,

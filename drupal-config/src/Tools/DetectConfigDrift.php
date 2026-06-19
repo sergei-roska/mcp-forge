@@ -14,7 +14,7 @@ class DetectConfigDrift {
     }
 
     public function execute(
-        #[Schema(description: "Optional prefix to filter config names")]
+        #[Schema(description: "Filter results to configuration objects starting with this prefix.")]
         ?string $prefix = null,
         // Shared Args
         ?int $limit = 50,

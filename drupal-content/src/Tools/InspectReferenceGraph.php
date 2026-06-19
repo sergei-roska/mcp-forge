@@ -15,9 +15,9 @@ class InspectReferenceGraph {
     }
 
     public function execute(
-        #[Schema(description: "Source entity type ID (e.g. node, media).")]
+        #[Schema(description: "Entity type machine name (e.g. node, media).")]
         string $entity_type_id,
-        #[Schema(description: "Optional source bundle.")]
+        #[Schema(description: "Bundle machine name; omit to scan all bundles.")]
         ?string $bundle = null
     ): array {
         try {

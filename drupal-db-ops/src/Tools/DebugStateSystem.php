@@ -43,11 +43,11 @@ class DebugStateSystem {
     }
 
     public function execute(
-        #[Schema(description: "Specific state keys to fetch")]
+        #[Schema(description: "Specific state keys to retrieve.")]
         ?array $keys = null,
-        #[Schema(description: "Retrieve all keys matching this prefix from the state collection")]
+        #[Schema(description: "Filter state keys by prefix.")]
         ?string $prefix = null,
-        #[Schema(description: "Named key profile: cron, maintenance, or update")]
+        #[Schema(description: "Filter by key profile: cron, maintenance, or update.")]
         ?string $allowlist_profile = null
     ): array {
         try {

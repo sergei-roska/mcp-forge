@@ -15,9 +15,9 @@ class FindServiceDefinitions {
     }
 
     public function execute(
-        #[Schema(description: "Exact service ID to search for")]
+        #[Schema(description: "Optional exact service ID (e.g. 'database', 'current_user') to look up.")]
         ?string $service_id = null,
-        #[Schema(description: "Class name substring to filter results")]
+        #[Schema(description: "Optional case-insensitive class name substring (e.g. 'Connection', 'AccessCheck') to filter services by class.")]
         ?string $class_name = null
     ): array {
         try {

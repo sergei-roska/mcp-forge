@@ -44,17 +44,17 @@ $debugWatchdog = new DebugWatchdog($adapter);
 $server->addTool(
     callback: [$debugWatchdog, 'execute'],
     name: 'debug_watchdog',
-    description: 'Query the Drupal watchdog log with filtering by severity, type, message, and time range.',
+    description: 'Query Drupal watchdog (dblog) entries by severity, type, message text, time range, request ID, or user. Use to trace specific errors or audit recent activity.',
     inputSchema: [
-        'wid'        => ['type' => 'integer', 'description' => 'Specific watchdog entry ID to retrieve.'],
-        'severity'   => ['type' => 'string', 'description' => 'Filter by severity level (0=Emergency..7=Debug).'],
-        'type'       => ['type' => 'string', 'description' => 'Filter by log type/channel.'],
-        'query'      => ['type' => 'string', 'description' => 'Search string in message text.'],
-        'since'      => ['type' => 'string', 'description' => 'Return entries since this datetime (e.g. 2026-01-01 or -1 hour).'],
-        'until'      => ['type' => 'string', 'description' => 'Return entries until this datetime.'],
-        'request_id' => ['type' => 'string', 'description' => 'Filter by request ID.'],
-        'uid'        => ['type' => 'integer', 'description' => 'Filter by user ID.'],
-        'limit'      => ['type' => 'integer', 'default' => 50, 'description' => 'Maximum number of entries to return.'],
+        'wid'        => ['type' => 'integer', 'description' => 'Fetch a single entry by watchdog ID.'],
+        'severity'   => ['type' => 'string', 'description' => 'Numeric severity filter: 0=Emergency, 3=Error, 4=Warning, 7=Debug.'],
+        'type'       => ['type' => 'string', 'description' => 'Log channel/type (e.g. php, cron, system).'],
+        'query'      => ['type' => 'string', 'description' => 'Substring to match against message text.'],
+        'since'      => ['type' => 'string', 'description' => 'Start of time window. Accepts ISO datetime or relative (e.g. -1 hour, -24 hours).'],
+        'until'      => ['type' => 'string', 'description' => 'End of time window. Same format as since.'],
+        'request_id' => ['type' => 'string', 'description' => 'Filter to entries from a specific request ID.'],
+        'uid'        => ['type' => 'integer', 'description' => 'Filter to entries from a specific user ID.'],
+        'limit'      => ['type' => 'integer', 'default' => 50, 'description' => 'Max entries to return.'],
     ]
 );
 
@@ -62,11 +62,11 @@ $debugQueueState = new DebugQueueState($adapter);
 $server->addTool(
     callback: [$debugQueueState, 'execute'],
     name: 'debug_queue_state',
-    description: 'Inspect Drupal queue sizes, ages, and claimed item counts.',
+    description: 'Inspect Drupal queue backends: item counts, age, and claimed-item counts. Use to detect backlogs or stuck workers.',
     inputSchema: [
-        'queue_name'             => ['type' => 'string', 'description' => 'Filter to a specific queue name.'],
-        'include_claimed'        => ['type' => 'boolean', 'default' => false, 'description' => 'Include count of currently claimed (in-progress) items.'],
-        'include_failed_samples' => ['type' => 'boolean', 'default' => false, 'description' => 'Include samples of failed/stale items.'],
+        'queue_name'             => ['type' => 'string', 'description' => 'Limit results to this queue name.'],
+        'include_claimed'        => ['type' => 'boolean', 'default' => false, 'description' => 'Add count of items currently claimed (in-progress).'],
+        'include_failed_samples' => ['type' => 'boolean', 'default' => false, 'description' => 'Add sample items that are stale or appear failed.'],
     ]
 );
 
@@ -74,9 +74,9 @@ $debugCronState = new DebugCronState($adapter);
 $server->addTool(
     callback: [$debugCronState, 'execute'],
     name: 'debug_cron_state',
-    description: 'Check cron last-run timestamp, status, and whether cron is currently locked.',
+    description: 'Return cron last-run time, staleness status, and lock state. Use when cron-dependent features (mail, indexing, purge) appear delayed.',
     inputSchema: [
-        'include_recent_runs' => ['type' => 'boolean', 'default' => false, 'description' => 'Include recent cron run log entries.'],
+        'include_recent_runs' => ['type' => 'boolean', 'default' => false, 'description' => 'Include recent cron run log entries from watchdog.'],
     ]
 );
 
@@ -84,11 +84,11 @@ $debugCacheState = new DebugCacheState($adapter);
 $server->addTool(
     callback: [$debugCacheState, 'execute'],
     name: 'debug_cache_state',
-    description: 'Report on cache bin existence, entry counts, and stale entry ratios.',
+    description: 'Inspect Drupal cache bins: existence, entry counts, and stale-entry ratios. Use to diagnose stale-content or cache-backend misconfiguration.',
     inputSchema: [
-        'bin'                   => ['type' => 'string', 'description' => 'Filter to a specific cache bin (e.g. default, render, config).'],
-        'include_size_estimate' => ['type' => 'boolean', 'default' => false, 'description' => 'Include entry count and stale count estimates (more expensive).'],
-        'include_stale_samples' => ['type' => 'boolean', 'default' => false, 'description' => 'Include samples of stale/invalidated entries.'],
+        'bin'                   => ['type' => 'string', 'description' => 'Limit to a specific cache bin (e.g. default, render, config).'],
+        'include_size_estimate' => ['type' => 'boolean', 'default' => false, 'description' => 'Add entry and stale-entry counts (requires DB queries; slower).'],
+        'include_stale_samples' => ['type' => 'boolean', 'default' => false, 'description' => 'Add sample stale/invalidated entries for inspection.'],
     ]
 );
 
@@ -96,10 +96,10 @@ $debugUpdateState = new DebugUpdateState($adapter);
 $server->addTool(
     callback: [$debugUpdateState, 'execute'],
     name: 'debug_update_state',
-    description: 'Detect pending schema and entity definition updates.',
+    description: 'Detect pending schema and entity-definition updates. Use pre- or post-deployment to confirm whether drush updb is needed.',
     inputSchema: [
-        'include_pending' => ['type' => 'boolean', 'default' => false, 'description' => 'Include details of pending update hooks.'],
-        'include_failed'  => ['type' => 'boolean', 'default' => false, 'description' => 'Include details of failed update hooks.'],
+        'include_pending' => ['type' => 'boolean', 'default' => false, 'description' => 'List pending update hook details per module.'],
+        'include_failed'  => ['type' => 'boolean', 'default' => false, 'description' => 'List update hooks that previously failed.'],
     ]
 );
 
@@ -107,9 +107,9 @@ $debugEnvironmentSummary = new DebugEnvironmentSummary($adapter);
 $server->addTool(
     callback: [$debugEnvironmentSummary, 'execute'],
     name: 'debug_environment_summary',
-    description: 'Summarize Drupal version, maintenance mode, PHP version, and DB driver.',
+    description: 'Return Drupal version, maintenance mode, PHP version, and DB driver. Use for quick site-environment orientation at the start of a session.',
     inputSchema: [
-        'include_runtime_versions' => ['type' => 'boolean', 'default' => false, 'description' => 'Include PHP version, DB driver, and cache backend info.'],
+        'include_runtime_versions' => ['type' => 'boolean', 'default' => false, 'description' => 'Add PHP version, DB driver, and cache backend details.'],
     ]
 );
 
@@ -117,11 +117,11 @@ $debugStateSystem = new DebugStateSystem($adapter);
 $server->addTool(
     callback: [$debugStateSystem, 'execute'],
     name: 'debug_state_system',
-    description: 'Retrieve Drupal state values by key, prefix, or named profile (cron, maintenance, update).',
+    description: 'Read raw Drupal state store values by exact key, prefix, or preset profile. Use to inspect runtime flags such as maintenance mode, cron timestamps, or install state.',
     inputSchema: [
-        'keys'              => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Specific state keys to fetch.'],
-        'prefix'            => ['type' => 'string', 'description' => 'Retrieve matching key prefixes.'],
-        'allowlist_profile' => ['type' => 'string', 'description' => 'Key profiles (e.g. cron, maintenance, update).'],
+        'keys'              => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Exact state keys to fetch (e.g. ["system.cron_last"]).'],
+        'prefix'            => ['type' => 'string', 'description' => 'Fetch all keys whose name starts with this string.'],
+        'allowlist_profile' => ['type' => 'string', 'description' => 'Preset key group to fetch: cron, maintenance, or update.'],
     ]
 );
 
@@ -129,10 +129,10 @@ $debugRuntimeHealth = new DebugRuntimeHealth($adapter);
 $server->addTool(
     callback: [$debugRuntimeHealth, 'execute'],
     name: 'debug_runtime_health',
-    description: 'Aggregate health check across cron, updates, maintenance mode, and DB driver. Returns OK or WARNING with alerts.',
+    description: 'Aggregate health check across cron, pending updates, and maintenance mode. Returns OK or WARNING with alert list. Use as first-call triage when site state is unknown.',
     inputSchema: [
-        'include_domains'        => ['type' => 'boolean', 'default' => false, 'description' => 'Include domain-level breakdown (env, updates, cron).'],
-        'include_recommendations' => ['type' => 'boolean', 'default' => false, 'description' => 'Include actionable recommendations for any alerts.'],
+        'include_domains'         => ['type' => 'boolean', 'default' => false, 'description' => 'Add per-domain breakdown: env, updates, cron.'],
+        'include_recommendations' => ['type' => 'boolean', 'default' => false, 'description' => 'Add remediation steps for each alert.'],
     ]
 );
 
@@ -140,11 +140,11 @@ $debugFailedOperations = new DebugFailedOperations($adapter);
 $server->addTool(
     callback: [$debugFailedOperations, 'execute'],
     name: 'debug_failed_operations',
-    description: 'Cross-domain scan for failures: watchdog errors, stale queues, pending updates, and cron staleness.',
+    description: 'Cross-domain failure scan: watchdog errors, stale queues, pending updates, cron staleness. Use for post-deployment triage or incident investigation.',
     inputSchema: [
-        'since'              => ['type' => 'string', 'description' => 'Return failures since this datetime (e.g. -24 hours, 2026-01-01).'],
-        'severity_threshold' => ['type' => 'integer', 'default' => 3, 'description' => 'Watchdog severity threshold (0=Emergency..3=Error).'],
-        'domains'            => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Domains to scan: watchdog, queues, updates, cron.'],
+        'since'              => ['type' => 'string', 'description' => 'Scan failures after this time. ISO datetime or relative (e.g. -24 hours, 2026-01-01).'],
+        'severity_threshold' => ['type' => 'integer', 'default' => 3, 'description' => 'Include watchdog entries at or below this level (0=Emergency, 3=Error, 7=Debug).'],
+        'domains'            => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Domains to include. Omit for all. Values: watchdog, queues, updates, cron.'],
     ]
 );
 
@@ -152,7 +152,7 @@ $inspectModules = new InspectModules($adapter);
 $server->addTool(
     callback: [$inspectModules, 'execute'],
     name: 'inspect_modules',
-    description: 'List enabled Drupal modules with machine name, human name, and version.',
+    description: 'List enabled Drupal modules with machine name, human name, and version. Use to confirm what is installed or resolve a module\'s machine name.',
     inputSchema: SharedArgsSchema::merge([])
 );
 
@@ -160,11 +160,11 @@ $inspectServices = new InspectServices($adapter);
 $server->addTool(
     callback: [$inspectServices, 'execute'],
     name: 'inspect_services',
-    description: 'List registered Drupal services with their IDs and class names.',
+    description: 'List Drupal service container entries with IDs and class names. Use to find a service ID for injection or verify a service is registered.',
     inputSchema: [
-        'limit'  => ['type' => 'integer', 'default' => 50, 'description' => 'Maximum number of services to return.'],
-        'offset' => ['type' => 'integer', 'description' => 'Offset for pagination.'],
-        'query'  => ['type' => 'string', 'description' => 'Filter services by ID substring or retrieve exact service by full ID.'],
+        'limit'  => ['type' => 'integer', 'default' => 50, 'description' => 'Max services to return.'],
+        'offset' => ['type' => 'integer', 'description' => 'Pagination offset.'],
+        'query'  => ['type' => 'string', 'description' => 'Filter by service ID substring, or pass the full ID for an exact lookup.'],
     ]
 );
 
@@ -172,7 +172,7 @@ $inspectPlugins = new InspectPlugins($adapter);
 $server->addTool(
     callback: [$inspectPlugins, 'execute'],
     name: 'inspect_plugins',
-    description: 'List registered Drupal plugins across block, filter, condition, and queue worker types.',
+    description: 'List Drupal plugin instances by type (block, filter, condition, queue worker). Use to discover plugin IDs available for configuration or custom code.',
     inputSchema: SharedArgsSchema::merge([])
 );
 
@@ -180,11 +180,11 @@ $inspectRoutes = new InspectRoutes($adapter);
 $server->addTool(
     callback: [$inspectRoutes, 'execute'],
     name: 'inspect_routes',
-    description: 'List or look up Drupal routes by name, path substring, or exact path match.',
+    description: 'List or look up Drupal routes by name or path. Use to find a route name for access control, or to identify the controller behind a URL.',
     inputSchema: [
-        'limit'  => ['type' => 'integer', 'default' => 50, 'description' => 'Maximum number of routes to return.'],
-        'offset' => ['type' => 'integer', 'description' => 'Offset for pagination.'],
-        'query'  => ['type' => 'string', 'description' => 'Filter by route name substring, path substring, or exact path (starting with /).'],
+        'limit'  => ['type' => 'integer', 'default' => 50, 'description' => 'Max routes to return.'],
+        'offset' => ['type' => 'integer', 'description' => 'Pagination offset.'],
+        'query'  => ['type' => 'string', 'description' => 'Route name substring, path substring, or exact path (prefix with / for exact match).'],
     ]
 );
 
@@ -192,9 +192,9 @@ $searchRuntimeObjects = new SearchRuntimeObjects($adapter);
 $server->addTool(
     callback: [$searchRuntimeObjects, 'execute'],
     name: 'search_runtime_objects',
-    description: 'Cross-search entity types, modules, and routes by a single query string.',
+    description: 'Cross-search entity types, modules, and routes by keyword. Use when unsure which registry an object belongs to.',
     inputSchema: [
-        'query' => ['type' => 'string', 'description' => 'Search term to match across entity types, modules, and routes.', 'required' => true],
+        'query' => ['type' => 'string', 'description' => 'Keyword to match across entity types, modules, and routes.', 'required' => true],
     ]
 );
 

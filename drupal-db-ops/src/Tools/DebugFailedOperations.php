@@ -22,11 +22,11 @@ class DebugFailedOperations {
     }
 
     public function execute(
-        #[Schema(description: "Return failures since this datetime (e.g. -24 hours, 2026-01-01)")]
+        #[Schema(description: "Filter logs since datetime (e.g., -24 hours, 2026-01-01).")]
         ?string $since = null,
-        #[Schema(description: "Watchdog severity threshold (0=Emergency..3=Error). Entries at or below this level are included.")]
+        #[Schema(description: "Max watchdog severity level to report (0=Emergency to 3=Error).")]
         ?int $severity_threshold = 3,
-        #[Schema(description: "Domains to scan: watchdog, queues, cron")]
+        #[Schema(description: "Specific domains to scan: watchdog, queues, cron.")]
         ?array $domains = null
     ): array {
         try {

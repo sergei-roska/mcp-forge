@@ -15,7 +15,7 @@ class ListCustomModules {
     }
 
     public function execute(
-        #[Schema(description: "Filter results by module name or machine name")]
+        #[Schema(description: "Optional substring to filter custom modules by machine name or human name. Case-insensitive.")]
         ?string $query = null
     ): array {
         try {

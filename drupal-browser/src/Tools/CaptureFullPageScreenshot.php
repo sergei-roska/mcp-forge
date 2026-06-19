@@ -15,7 +15,7 @@ class CaptureFullPageScreenshot {
     }
 
     public function execute(
-        #[Schema(description: "Session ID returned by open_page_session.")]
+        #[Schema(description: "Active browser session ID.")]
         string $session_id
     ): array {
         try {

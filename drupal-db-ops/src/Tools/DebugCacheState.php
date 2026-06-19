@@ -20,11 +20,11 @@ class DebugCacheState {
     }
 
     public function execute(
-        #[Schema(description: "Filter to a specific cache bin (e.g. default, render, config)")]
+        #[Schema(description: "Filter to specific cache bin (e.g., default, render, config).")]
         ?string $bin = null,
-        #[Schema(description: "Include entry count and stale count estimates (more expensive)")]
+        #[Schema(description: "Include estimated entry counts and stale record metrics.")]
         ?bool $include_size_estimate = false,
-        #[Schema(description: "Include samples of stale/invalidated entries")]
+        #[Schema(description: "Include sample stale cache keys (CIDs).")]
         ?bool $include_stale_samples = false
     ): array {
         try {

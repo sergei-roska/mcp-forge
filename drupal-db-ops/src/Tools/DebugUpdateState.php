@@ -25,9 +25,9 @@ class DebugUpdateState {
     }
 
     public function execute(
-        #[Schema(description: "Include details of pending update hooks")]
+        #[Schema(description: "Scan files to detect pending database update hooks.")]
         ?bool $include_pending = false,
-        #[Schema(description: "Include details of failed update hooks")]
+        #[Schema(description: "Include detection of update failures.")]
         ?bool $include_failed = false
     ): array {
         try {

@@ -15,7 +15,7 @@ class InspectBundles {
     }
 
     public function execute(
-        #[Schema(description: "The entity type ID (e.g. node, taxonomy_term).")]
+        #[Schema(description: "Entity type machine name (e.g. node, taxonomy_term).")]
         string $entity_type_id,
         // Shared Args
         ?int $limit = 50,

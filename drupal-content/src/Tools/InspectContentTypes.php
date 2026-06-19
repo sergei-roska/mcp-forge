@@ -15,7 +15,7 @@ class InspectContentTypes {
     }
 
     public function execute(
-        #[Schema(description: "Optional node bundle to filter by.")]
+        #[Schema(description: "Node bundle machine name (e.g. article, page).")]
         ?string $bundle = null,
         // Shared Args
         ?int $limit = 50,

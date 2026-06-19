@@ -16,11 +16,11 @@ class TraceConfigDependencies {
     }
 
     public function execute(
-        #[Schema(description: "Config name to trace")]
+        #[Schema(description: "Name of the configuration object to trace.")]
         string $config_name,
-        #[Schema(description: "Maximum depth for transitive dependencies")]
+        #[Schema(description: "Maximum depth for traversing transitive dependencies.")]
         int $max_depth = 3,
-        #[Schema(description: "Trace direction (requires, required_by, or both)")]
+        #[Schema(description: "Direction of trace: 'requires', 'required_by', or 'both'.")]
         string $direction = 'both'
     ): array {
         try {

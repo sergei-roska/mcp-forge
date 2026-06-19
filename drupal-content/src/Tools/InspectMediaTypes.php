@@ -15,7 +15,7 @@ class InspectMediaTypes {
     }
 
     public function execute(
-        #[Schema(description: "Optional media bundle to filter by.")]
+        #[Schema(description: "Media bundle machine name.")]
         ?string $bundle = null,
         // Shared Args
         ?int $limit = 50,

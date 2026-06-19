@@ -15,7 +15,7 @@ class FindDrushCommands {
     }
 
     public function execute(
-        #[Schema(description: "Specific drush command to find")]
+        #[Schema(description: "Optional case-insensitive substring of a Drush command name or alias (e.g. 'cron', 'cr', 'cim') to locate.")]
         ?string $command_name = null
     ): array {
         try {

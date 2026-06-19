@@ -15,9 +15,9 @@ class DiffActiveVsSync {
     }
 
     public function execute(
-        #[Schema(description: "Target config name")]
+        #[Schema(description: "Name of the configuration object to compare.")]
         string $config_name,
-        #[Schema(description: "Include full patch data")]
+        #[Schema(description: "Set to true to return the raw content difference (JSON representation of active and sync data).")]
         bool $include_patch = false
     ): array {
         try {

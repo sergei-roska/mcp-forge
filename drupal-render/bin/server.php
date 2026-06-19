@@ -40,7 +40,7 @@ $inspectThemeState = new InspectThemeState($adapter);
 $server->addTool(
     callback: [$inspectThemeState, 'execute'],
     name: 'inspect_theme_state',
-    description: 'Report the active front-end theme, admin theme, base theme chain, regions, and theme path.',
+    description: 'Returns active theme name, admin theme, base-theme inheritance chain, path, and defined regions.',
     inputSchema: []
 );
 
@@ -48,9 +48,9 @@ $inspectTemplateSuggestions = new InspectTemplateSuggestions($adapter);
 $server->addTool(
     callback: [$inspectTemplateSuggestions, 'execute'],
     name: 'inspect_template_suggestions',
-    description: 'List all template suggestions for a given theme hook, ordered by priority.',
+    description: 'Lists template filename candidates for a theme hook, highest-specificity last. Use to find the correct filename for a theme override.',
     inputSchema: [
-        'theme_hook' => ['type' => 'string', 'description' => 'The theme hook to inspect (e.g. node, block, page)'],
+        'theme_hook' => ['type' => 'string', 'description' => 'Theme hook name, e.g. `node`, `block`, `page`'],
     ]
 );
 
@@ -58,9 +58,9 @@ $traceTemplateResolution = new TraceTemplateResolution($adapter);
 $server->addTool(
     callback: [$traceTemplateResolution, 'execute'],
     name: 'trace_template_resolution',
-    description: 'Trace how Drupal resolves a theme hook to a template file — template name, path, type, and preprocess functions.',
+    description: 'Resolves a theme hook to its active template: filename, filesystem path, hook type, and associated preprocess functions.',
     inputSchema: [
-        'theme_hook' => ['type' => 'string', 'description' => 'The theme hook to trace template resolution for'],
+        'theme_hook' => ['type' => 'string', 'description' => 'Theme hook name from the theme registry, e.g. `node`, `page`, `block`'],
     ]
 );
 
@@ -68,9 +68,9 @@ $findPreprocessChain = new FindPreprocessChain($adapter);
 $server->addTool(
     callback: [$findPreprocessChain, 'execute'],
     name: 'find_preprocess_chain',
-    description: 'List all preprocess functions registered for a theme hook in order of execution.',
+    description: 'Returns ordered preprocess function list for a theme hook. Use to audit what runs before a template renders.',
     inputSchema: [
-        'theme_hook' => ['type' => 'string', 'description' => 'The theme hook to find preprocess functions for'],
+        'theme_hook' => ['type' => 'string', 'description' => 'Theme hook name, e.g. `node`, `block`'],
     ]
 );
 
@@ -78,12 +78,12 @@ $inspectRenderArray = new InspectRenderArray($adapter);
 $server->addTool(
     callback: [$inspectRenderArray, 'execute'],
     name: 'inspect_render_array',
-    description: 'Build and preview the render array for a node or block entity, stripped of cache and attached metadata.',
+    description: 'Builds and returns the render array structure for a node or block, truncated at max_depth. #cache and #attached keys are stripped.',
     inputSchema: [
-        'target_type' => ['type' => 'string', 'enum' => ['node', 'block'], 'description' => 'Entity type to render'],
-        'target_id'   => ['type' => 'string', 'description' => 'Entity ID or machine name'],
-        'view_mode'   => ['type' => 'string', 'description' => 'View mode (default: full)', 'default' => 'full'],
-        'max_depth'   => ['type' => 'integer', 'description' => 'Max depth to traverse render array (default: 3)', 'default' => 3],
+        'target_type' => ['type' => 'string', 'enum' => ['node', 'block'], 'description' => 'Entity type: `node` or `block`'],
+        'target_id'   => ['type' => 'string', 'description' => 'Numeric node ID or block machine name'],
+        'view_mode'   => ['type' => 'string', 'description' => 'Render view mode; default `full`', 'default' => 'full'],
+        'max_depth'   => ['type' => 'integer', 'description' => 'Array traversal depth limit; default 3', 'default' => 3],
     ]
 );
 
@@ -91,10 +91,10 @@ $inspectLibraryAttachments = new InspectLibraryAttachments($adapter);
 $server->addTool(
     callback: [$inspectLibraryAttachments, 'execute'],
     name: 'inspect_library_attachments',
-    description: 'List CSS/JS libraries and drupalSettings keys attached to a node or block render array.',
+    description: 'Returns `#attached` library list and drupalSettings keys from the render array of a node or block.',
     inputSchema: [
-        'target_type' => ['type' => 'string', 'enum' => ['node', 'block'], 'description' => 'Entity type'],
-        'target_id'   => ['type' => 'string', 'description' => 'Entity ID or machine name'],
+        'target_type' => ['type' => 'string', 'enum' => ['node', 'block'], 'description' => 'Entity type: `node` or `block`'],
+        'target_id'   => ['type' => 'string', 'description' => 'Numeric node ID or block machine name'],
     ]
 );
 
@@ -102,9 +102,9 @@ $inspectBlocksAndRegions = new InspectBlocksAndRegions($adapter);
 $server->addTool(
     callback: [$inspectBlocksAndRegions, 'execute'],
     name: 'inspect_blocks_and_regions',
-    description: 'List all blocks placed in the default theme, optionally filtered by region.',
+    description: 'Lists blocks placed in the active theme with region, plugin ID, weight, and status. Filter by region machine name to narrow results.',
     inputSchema: [
-        'region' => ['type' => 'string', 'description' => 'Filter blocks by region machine name (optional)'],
+        'region' => ['type' => 'string', 'description' => 'Region machine name to filter, e.g. `header`, `sidebar_first`; omit for all regions'],
     ]
 );
 
@@ -112,9 +112,9 @@ $inspectSdcComponents = new InspectSdcComponents($adapter);
 $server->addTool(
     callback: [$inspectSdcComponents, 'execute'],
     name: 'inspect_sdc_components',
-    description: 'List Single Directory Components (SDC) registered in the site, or inspect a specific component by ID.',
+    description: 'Lists all registered SDC definitions, or returns full definition for one component. Requires SDC module enabled.',
     inputSchema: [
-        'component_id' => ['type' => 'string', 'description' => 'Single Drupal Component (SDC) ID to inspect (optional)'],
+        'component_id' => ['type' => 'string', 'description' => 'SDC plugin ID to inspect, e.g. `my_theme:card`; omit to list all'],
     ]
 );
 
@@ -122,10 +122,10 @@ $summarizeRenderPath = new SummarizeRenderPath($adapter);
 $server->addTool(
     callback: [$summarizeRenderPath, 'execute'],
     name: 'summarize_render_path',
-    description: 'One-shot summary of the full render path for a node or block: theme hook, template, preprocess count, and attached libraries.',
+    description: 'Single-call render path summary for a node or block: theme hook, resolved template, preprocess function count, and attached libraries.',
     inputSchema: [
-        'target_type' => ['type' => 'string', 'enum' => ['node', 'block'], 'description' => 'Entity type'],
-        'target_id'   => ['type' => 'string', 'description' => 'Entity ID or machine name'],
+        'target_type' => ['type' => 'string', 'enum' => ['node', 'block'], 'description' => 'Entity type: `node` or `block`'],
+        'target_id'   => ['type' => 'string', 'description' => 'Numeric node ID or block machine name'],
     ]
 );
 
@@ -133,7 +133,7 @@ $inspectThemes = new InspectThemes($adapter);
 $server->addTool(
     callback: [$inspectThemes, 'execute'],
     name: 'inspect_themes',
-    description: 'List installed Drupal themes with machine name, human name, default/admin status, and enabled state.',
+    description: 'Lists installed themes with machine name, label, default/admin flags, and enabled status.',
     inputSchema: SharedArgsSchema::merge([])
 );
 

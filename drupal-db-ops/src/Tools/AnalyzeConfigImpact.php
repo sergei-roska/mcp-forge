@@ -20,7 +20,7 @@ class AnalyzeConfigImpact {
     }
 
     public function execute(
-        #[Schema(description: "Config object name to analyze (e.g. node.type.article)")]
+        #[Schema(description: "Name of the config object to analyze.")]
         string $config_name
     ): array {
         try {
