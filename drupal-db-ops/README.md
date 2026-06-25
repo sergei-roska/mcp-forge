@@ -34,23 +34,47 @@ This server is the lightweight alternative to `drupal-ops` and `drupal-config`. 
 
 ## Installation
 
+You can install this package in two ways:
+
+### Option 1: Global Installation
+To use this server globally across multiple projects:
 ```bash
-cd drupal-db-ops
-composer install
+composer global require drupal-mcp/db-ops
 ```
 
-## MCP client configuration
+### Option 2: Local Installation (Development Dependency)
+To install it as a development dependency inside your specific Drupal project:
+```bash
+composer require --dev drupal-mcp/db-ops
+```
 
+## MCP Client Configuration
+
+To connect this server to your MCP client (e.g., Claude Desktop, Cursor, Gemini Code Assist), add the corresponding configuration depending on your installation method:
+
+### Option 1: If Installed Globally
+If your global composer bin directory is in your `$PATH`, you can use the global executable:
 ```json
 {
   "mcpServers": {
     "drupal-db-ops": {
-      "command": "php",
-      "args": ["/path/to/mcp-forge/drupal-db-ops/bin/server.php"],
+      "command": "drupal-mcp-db-ops",
       "env": {
-        "PROJECT_ROOT": "/path/to/your/drupal/project",
-        "DRUPAL_ROOT": "/path/to/your/drupal/project/web"
+        "PROJECT_ROOT": "/path/to/your/drupal/project"
       }
+    }
+  }
+}
+```
+*(If the global bin path is not in your `$PATH`, use `/absolute/path/to/home/.composer/vendor/bin/drupal-mcp-db-ops` as the command).*
+
+### Option 2: If Installed Locally inside a Project
+Use the binary located in your project's `vendor/bin` directory. This is the recommended option as the server will automatically detect the `PROJECT_ROOT` based on its location:
+```json
+{
+  "mcpServers": {
+    "drupal-db-ops": {
+      "command": "/absolute/path/to/your-project/vendor/bin/drupal-mcp-db-ops"
     }
   }
 }
@@ -60,7 +84,7 @@ composer install
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `PROJECT_ROOT` | Yes | Absolute path to the project repository root. |
+| `PROJECT_ROOT` | Optional when installed locally, required when global | Absolute path to the project repository root. |
 | `DRUPAL_ROOT` | No | Absolute path to the Drupal web root. Auto-detected from `web/`, `docroot/`, or project root itself if omitted. |
 
 > `DRUSH_OPTIONS_URI` is **not used** — this server does not call Drush.

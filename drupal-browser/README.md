@@ -19,27 +19,57 @@ Uses a persistent Node.js Playwright sidecar managed over `proc_open` pipes. The
 
 ## Installation
 
+You can install this package in two ways:
+
+### Option 1: Global Installation
+To use this server globally across multiple projects:
 ```bash
-cd drupal-browser
+composer global require drupal-mcp/browser
 
-# Install PHP dependencies
-composer install
-
-# Install Node.js dependencies
+# Navigate to the global package directory to install Playwright
+cd ~/.composer/vendor/drupal-mcp/browser
 npm install
-
-# Install Playwright browser (Chromium)
 npx playwright install chromium
 ```
 
-## MCP client configuration
+### Option 2: Local Installation (Development Dependency)
+To install it as a development dependency inside your specific Drupal project:
+```bash
+composer require --dev drupal-mcp/browser
 
+# Navigate to the package directory to install Playwright
+cd vendor/drupal-mcp/browser
+npm install
+npx playwright install chromium
+```
+
+## MCP Client Configuration
+
+To connect this server to your MCP client (e.g., Claude Desktop, Cursor, Gemini Code Assist), add the corresponding configuration depending on your installation method:
+
+### Option 1: If Installed Globally
+If your global composer bin directory is in your `$PATH`, you can use the global executable:
 ```json
 {
   "mcpServers": {
     "drupal-browser": {
-      "command": "php",
-      "args": ["/path/to/mcp-forge/drupal-browser/bin/server.php"],
+      "command": "drupal-mcp-browser",
+      "env": {
+        "ARTIFACTS_DIR": "/path/to/screenshots"
+      }
+    }
+  }
+}
+```
+*(If the global bin path is not in your `$PATH`, use `/absolute/path/to/home/.composer/vendor/bin/drupal-mcp-browser` as the command).*
+
+### Option 2: If Installed Locally inside a Project
+Use the binary located in your project's `vendor/bin` directory. This is the recommended option as the server will automatically detect the `PROJECT_ROOT` based on its location:
+```json
+{
+  "mcpServers": {
+    "drupal-browser": {
+      "command": "/absolute/path/to/your-project/vendor/bin/drupal-mcp-browser",
       "env": {
         "ARTIFACTS_DIR": "/path/to/screenshots"
       }
@@ -52,7 +82,7 @@ npx playwright install chromium
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `ARTIFACTS_DIR` | No | Directory where screenshots are saved. Defaults to `drupal-browser/artifacts/`. |
+| `ARTIFACTS_DIR` | No | Directory where screenshots are saved. Defaults to `drupal-browser/artifacts/` (or `vendor/drupal-mcp/browser/artifacts/` when installed locally). |
 
 ## Prerequisites
 

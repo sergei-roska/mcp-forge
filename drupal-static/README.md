@@ -22,33 +22,54 @@ Statically analyzes and exposes the following tools:
 
 ## Installation
 
-1. Navigate to the `drupal-static` directory.
-2. Install dependencies via Composer:
-   ```bash
-   composer install
-   ```
+You can install this package in two ways:
+
+### Option 1: Global Installation
+To use this server globally across multiple projects:
+```bash
+composer global require drupal-mcp/static
+```
+
+### Option 2: Local Installation (Development Dependency)
+To install it as a development dependency inside your specific Drupal project:
+```bash
+composer require --dev drupal-mcp/static
+```
 
 ## Configuration for MCP Clients
 
-To connect this server to your MCP client (e.g., Claude Desktop, Gemini Code Assist, Cursor), add the following configuration:
+To connect this server to your MCP client (e.g., Claude Desktop, Cursor, Gemini Code Assist), add the corresponding configuration depending on your installation method:
 
+### Option 1: If Installed Globally
+If your global composer bin directory is in your `$PATH`, you can use the global executable:
 ```json
 {
   "mcpServers": {
     "drupal-static": {
-      "command": "php",
-      "args": ["/path/to/mcp-forge/drupal-static/bin/server.php"],
+      "command": "drupal-mcp-static",
       "env": {
-        "PROJECT_ROOT": "/path/to/your/drupal/project",
-        "DRUPAL_ROOT": "/path/to/your/drupal/project/web"
+        "PROJECT_ROOT": "/path/to/your/drupal/project"
       }
+    }
+  }
+}
+```
+*(If the global bin path is not in your `$PATH`, use `/absolute/path/to/home/.composer/vendor/bin/drupal-mcp-static` as the command).*
+
+### Option 2: If Installed Locally inside a Project
+Use the binary located in your project's `vendor/bin` directory. This is the recommended option as the server will automatically detect the `PROJECT_ROOT` based on its location:
+```json
+{
+  "mcpServers": {
+    "drupal-static": {
+      "command": "/absolute/path/to/your-project/vendor/bin/drupal-mcp-static"
     }
   }
 }
 ```
 
 ### Environment Variables
-* `PROJECT_ROOT` (Required): The absolute path to your project repository.
+* `PROJECT_ROOT` (Optional when installed locally, required when global): The absolute path to your project repository.
 * `DRUPAL_ROOT` (Optional): The absolute path to the Drupal site root (e.g., where `index.php` and `core/` reside).
   * If omitted, the server will check for `web/core` or `docroot/core` directories inside `PROJECT_ROOT` and use them as the Drupal root. If neither is found, it falls back to using `PROJECT_ROOT`.
 
