@@ -81,6 +81,45 @@ Use the binary located in your project's `vendor/bin` directory. This is the rec
 * `DRUPAL_ROOT` (Optional): The absolute path to the Drupal site root (e.g., where `index.php` and `core/` reside).
 * `DRUSH_OPTIONS_URI` or `DRUSH_URI` (Optional): Mapped URI of the site if you run a multisite setup or need to route Drush correctly.
 
+## A guided walkthrough
+
+Imagine an editor freshly onboarded to a Drupal site who has connected `drupal-content` to their MCP client and wants to build a mental map of the content model before writing a single word.
+
+They start at the widest angle, asking what kinds of things this site even knows how to store:
+
+- **`inspect_entity_types`** lists every entity type on the site — its ID, label, provider module, and capabilities — the very first orientation point.
+- **`inspect_bundles`** then narrows in on one entity type at a time, listing the specific bundles that live under it.
+
+Nodes are the most familiar territory, so they look there first, then branch out to the other content-bearing entities:
+
+- **`inspect_content_types`** summarizes each node bundle and its editorial settings.
+- **`inspect_media_types`** does the same for media bundles, surfacing which source plugins back each one.
+- **`inspect_taxonomy_models`** and **`inspect_vocabularies`** together reveal how terms are organized — the former summarizing vocabulary and term architecture, the latter listing the active vocabularies themselves.
+
+Having named the bundles, they want to know what's actually inside them:
+
+- **`inspect_fields`** lists the fields registered on a given entity.
+- **`inspect_field_usage`** goes further, paginating through field usage across every bundle to see where a given field reappears.
+- **`inspect_reference_graph`** then draws the connections between bundles, showing how entities reference one another.
+
+Curious about how content is presented and evolves once it exists, they explore the editorial machinery around it:
+
+- **`inspect_display_modes`** summarizes which view modes and form modes are in use.
+- **`inspect_revisioning`** explains the revisioning defaults and what they mean for the editing UI.
+- **`inspect_translation`** shows how translatable each entity and bundle is.
+- **`inspect_moderation`** maps bundles to their content moderation workflows, revealing which content needs approval before it goes live.
+
+Rounding out the picture with the site's navigation and access model:
+
+- **`inspect_menus`** retrieves every system and custom menu.
+- **`inspect_permissions`** lists the permissions defined across the site and the modules that provide them.
+
+Finally, with every angle explored, they ask for it all to be tied together:
+
+- **`summarize_editorial_model`** produces a narrative summary of the entire content model, weaving entity types, bundles, fields, and workflows into one coherent story.
+
+By the end of this walk-through, every tool in the server has contributed a piece — not to catch anything broken, but to turn an unfamiliar Drupal site into a place the editor now understands from the ground up.
+
 ## Development and Testing
 
 ### Running Smoke Tests

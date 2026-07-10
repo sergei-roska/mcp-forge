@@ -94,6 +94,38 @@ Use the binary located in your project's `vendor/bin` directory. This is the rec
 
 `drupal-ops` is a runtime server (MCP #4). Enable it alongside `drupal-static` (MCP #1) for typical operations/debugging work. Do not enable it together with `drupal-db-ops` (MCP #6) — those two servers are mutually exclusive alternatives (same data, different execution paths).
 
+## A guided walkthrough
+
+Imagine an operator who has just connected `drupal-ops` to their MCP client against a live, bootstrapped Drupal site and wants to understand what's actually running under the hood — with full access to Drush, not just the database.
+
+They start by taking inventory of what's installed and wired together:
+
+- **`inspect_modules`** lists every enabled module with its machine name, human name, and version — the first layer of "what is this site made of?"
+- **`inspect_services`** goes a level deeper, listing the DI container services registered by those modules, with their IDs and classes.
+- **`inspect_plugins`** surveys registered plugins across block, filter, condition, and queue-worker types, showing how modules extend the system beyond services alone.
+- **`inspect_routes`** looks up routes by name, path substring, or exact match, connecting URLs back to the code that answers them.
+- **`search_runtime_objects`** ties the exploration together with a single cross-search query, spanning entity types, modules, and routes at once — handy once they know roughly what they're looking for but not exactly where it lives.
+
+Having mapped the runtime's shape, they turn to how it's actually behaving right now:
+
+- **`debug_environment_summary`** reports the Drupal version, maintenance mode, PHP version, and DB driver — a quick baseline read.
+- **`debug_runtime_health`** runs an aggregate check across cron, updates, and maintenance mode, returning `OK` or `WARNING` with alerts and, where useful, recommendations.
+
+Following that health signal into its individual components:
+
+- **`debug_watchdog`** filters the log by severity, type, message text, time range, and user, surfacing what the site has been logging.
+- **`debug_queue_state`** inspects queue backlogs — counts, ages, and how many items are claimed.
+- **`debug_cron_state`** reads the last cron run timestamp, its status (`OK`, `STALE_OVER_24H`, or `NEVER_RUN`), and lock state.
+- **`debug_cache_state`** reports cache bin existence, entry counts, and stale-entry ratios.
+- **`debug_update_state`** detects pending schema updates and entity definition changes waiting to be applied.
+- **`debug_state_system`** retrieves allowlisted state keys by name, prefix, or named profile like `cron`, `maintenance`, or `update`.
+
+Finally, wanting one consolidated view across everything they've just checked:
+
+- **`debug_failed_operations`** scans watchdog errors, stale queues, pending updates, and cron staleness together, giving one cross-domain read on where attention might be needed.
+
+By the end of this walk-through, every tool in the server has contributed — from the shape of the running system down to its live health signals — all reached through the same bootstrapped Drush connection.
+
 ## Development
 
 ```bash

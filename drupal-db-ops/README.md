@@ -110,6 +110,38 @@ If `DRUPAL_ROOT` is not set, the adapter checks in order:
 
 `drupal-db-ops` is MCP #6. Enable it alongside `drupal-static` (MCP #1) when you need DB inspection without a running site or Drush. **Do not enable together with** `drupal-ops` (#4) or `drupal-config` (#2) — use those when Drush is available.
 
+## A guided walkthrough
+
+Imagine an operator who has just connected `drupal-db-ops` to their MCP client, working against a Drupal database with no Drush and no booted kernel in reach — only a direct line to the tables themselves. They want to get a feel for the site's health and configuration purely through what the database can tell them.
+
+They start by getting their bearings on the environment itself:
+
+- **`debug_environment_summary`** reports the Drupal version, maintenance mode, PHP version, and DB driver — the baseline facts before anything else makes sense.
+- **`debug_runtime_health`** then runs a composed check across several tables at once, returning an overall `OK` or `WARNING` with whatever alerts it finds — a fast way to know where to look next.
+
+Following that overall read, they walk through each subsystem it touched, one at a time:
+
+- **`debug_watchdog`** queries the log for messages filtered by severity, type, and time range, surfacing anything the site has been complaining about.
+- **`debug_queue_state`** inspects queue backlogs — how many items are waiting, how old they are, how many are claimed — revealing whether background processing is keeping up.
+- **`debug_cron_state`** reads the last cron run timestamp and lock state, showing whether scheduled tasks are actually firing.
+- **`debug_cache_state`** reports on cache bins — how full they are and what fraction of entries look stale.
+- **`debug_update_state`** reads installed module schema versions and can scan `.install` files for pending update hooks, flagging schema work that hasn't run yet.
+- **`debug_state_system`** looks up allowlisted state keys by name, prefix, or named profile — the canonical way to peek at Drupal's key-value state store directly from SQL.
+
+Wanting one more cross-cutting view before moving on, they pull everything together:
+
+- **`debug_failed_operations`** scans across watchdog, queue, and state in one pass, surfacing errors, stale queues, and cron staleness side by side.
+
+Having built a picture of runtime health, they turn to configuration — the same territory `drupal-config` covers, but reached here through raw SQL instead of a Drush bootstrap:
+
+- **`inspect_config_object`** reads a single configuration object straight from the active DB or the sync files.
+- **`diff_active_vs_sync`** compares that same object between the two, showing exactly where they disagree.
+- **`detect_config_drift`** widens the lens to every configuration object at once, listing everywhere active and sync have drifted apart.
+- **`analyze_config_impact`** takes a drifted object and reasons about the risk and blast radius of deploying a change to it.
+- **`summarize_deployment_risk`** closes the loop with a narrative summary, highlighting the highest-risk objects before anything actually ships.
+
+By the end of this walk-through, every tool in the server has played a part — runtime health and configuration state both mapped out from nothing but a direct database connection, no Drush and no Drupal boot required.
+
 ## Development
 
 ```bash

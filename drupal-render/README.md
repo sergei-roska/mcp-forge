@@ -90,6 +90,31 @@ Use the binary located in your project's `vendor/bin` directory. This is the rec
 
 `drupal-render` is a runtime server (MCP #5). Enable it alongside `drupal-static` (MCP #1) for theme/render debugging. `inspect_themes` is relocated from `drupal-runtime-inspect` and complements `inspect_theme_state`.
 
+## A guided walkthrough
+
+Imagine a theme developer who has just connected `drupal-render` to their MCP client and wants to understand, from the outside in, how a page on this site actually gets to the screen.
+
+They start with the theme layer itself, before touching any single page:
+
+- **`inspect_themes`** lists every installed theme, with machine name, human name, default/admin status, and whether it's enabled — the roster of what's available.
+- **`inspect_theme_state`** then zooms in on what's actually active: the front-end theme, admin theme, base theme chain, defined regions, and theme path.
+- **`inspect_blocks_and_regions`** shows what's actually placed into those regions, optionally filtered down to just one.
+- **`inspect_sdc_components`** rounds out the theme-level view by listing registered Single Directory Components, or inspecting one specific component by ID.
+
+With the theme's shape established, they pick a concrete node and follow it all the way through the render pipeline:
+
+- **`inspect_render_array`** builds and previews the render array for that node or block, stripped of cache and attached metadata so only the structure remains.
+- **`inspect_template_suggestions`** lists every template suggestion available for its theme hook, in priority order.
+- **`trace_template_resolution`** follows that hook to the actual template file that gets used — its name, path, type, and the preprocess functions tied to it.
+- **`find_preprocess_chain`** lists those preprocess functions in the exact order they run, showing how the render array gets transformed on the way to the template.
+- **`inspect_library_attachments`** checks what CSS/JS libraries and `drupalSettings` keys get attached along the way.
+
+Finally, having walked each stage by hand, they ask for the whole journey condensed into one view:
+
+- **`summarize_render_path`** produces a one-shot summary of the full render path for that node or block — theme hook, template, preprocess count, and attached libraries, all in a single answer.
+
+By the end of this walk-through, every tool in the server has played its part, turning "how does this page get rendered?" from a mystery into a traceable, step-by-step story.
+
 ## Development
 
 ```bash

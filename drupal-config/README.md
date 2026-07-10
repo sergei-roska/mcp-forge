@@ -76,6 +76,43 @@ Use the binary located in your project's `vendor/bin` directory. This is the rec
 | `DRUPAL_ROOT` | No | Absolute path to the Drupal web root (where `index.php` and `core/` live). Auto-detected from `web/` or `docroot/` inside `PROJECT_ROOT` if omitted. |
 | `DRUSH_OPTIONS_URI` / `DRUSH_URI` | No | Site URI — required for multisite setups or when Drush needs an explicit host to bootstrap. |
 
+## A guided walkthrough
+
+Imagine a site builder who has just wired `drupal-config` into their MCP client and wants to understand, top to bottom, what's really going on inside their Drupal site's configuration before they touch anything.
+
+They start close to the ground, looking at one object at a time:
+
+- **`inspect_config_object`** reads a single configuration object — say, a content type's field settings — straight from active storage or the sync directory, with the noise stripped away so only what matters is visible.
+
+Curious whether what's live on the site still matches what's checked into the sync files, they zoom out:
+
+- **`diff_active_vs_sync`** lays the active database configuration side by side with the sync YAML, showing exactly where the two have drifted apart.
+
+That single object doesn't exist in isolation, so they trace its connections:
+
+- **`trace_config_dependencies`** walks the direct and transitive dependencies of that object, revealing everything that would need to come along if it were exported or imported.
+- **`find_config_owner`** answers a different question about the same object — which module, theme, or installation profile actually ships its default schema, tracing it back to its origin.
+
+Wanting the bigger picture across the whole site rather than one object at a time, they broaden their view:
+
+- **`detect_config_drift`** surveys every configuration object at once, surfacing the full list where active and synchronized versions disagree.
+- **`analyze_config_impact`** takes one of those drifted objects and reasons about what deploying a change to it would actually touch — the blast radius, not just the diff.
+
+Before going further, they check two features of the site's configuration architecture that shape how everything else behaves:
+
+- **`inspect_config_split_state`** reports which configuration splits are currently active, clarifying which environment-specific overrides are in play.
+- **`inspect_recipe_state`** summarizes which Drupal Recipes have been applied and what configuration state each left behind.
+
+With all of that context gathered, they ask for the story to be told back to them in plain language:
+
+- **`summarize_deployment_risk`** weaves the drift, dependencies, impact, splits, and recipes into a single narrative summary of what a deployment right now would mean.
+
+Finally, chasing one detail that configuration alone doesn't explain, they reach one step further into runtime state:
+
+- **`debug_state_system`** looks up allowlisted key-value state entries, filling in the one piece of the picture that lives outside configuration proper.
+
+By the end of this walk-through, every tool in the server has played a part — not in hunting for what's broken, but in building, piece by piece, a complete and confident picture of a Drupal site's configuration landscape.
+
 ## Development and Testing
 
 ### Running Smoke Tests
