@@ -1,0 +1,77 @@
+{
+  "mcpServers": {
+    "drupal-static": {
+      "command": "php",
+      "args": [
+        "/home/sr/Projects/Workspace/mcp-forge/drupal-static/bin/server.php"
+      ],
+      "env": {
+        "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web"
+      }
+    },
+    "drupal-config": {
+      "command": "php",
+      "args": [
+        "/home/sr/Projects/Workspace/mcp-forge/drupal-config/bin/server.php"
+      ],
+      "env": {
+        "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web",
+        "DRUSH_OPTIONS_URI": "http://your-drupal-site.ddev.site"
+      }
+    },
+    "drupal-content": {
+      "command": "php",
+      "args": [
+        "/home/sr/Projects/Workspace/mcp-forge/drupal-content/bin/server.php"
+      ],
+      "env": {
+        "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web",
+        "DRUSH_OPTIONS_URI": "http://your-drupal-site.ddev.site"
+      }
+    },
+    "drupal-ops": {
+      "command": "php",
+      "args": [
+        "/home/sr/Projects/Workspace/mcp-forge/drupal-ops/bin/server.php"
+      ],
+      "env": {
+        "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web",
+        "DRUSH_OPTIONS_URI": "http://your-drupal-site.ddev.site"
+      }
+    },
+    "drupal-render": {
+      "command": "php",
+      "args": [
+        "/home/sr/Projects/Workspace/mcp-forge/drupal-render/bin/server.php"
+      ],
+      "env": {
+        "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web",
+        "DRUSH_OPTIONS_URI": "http://your-site.ddev.site"
+      }
+    },
+    "drupal-db-ops": {
+      "command": "php",
+      "args": [
+        "/home/sr/Projects/Workspace/mcp-forge/drupal-db-ops/bin/server.php"
+      ],
+      "env": {
+        "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web"
+      }
+    },
+    "drupal-browser": {
+      "command": "php",
+      "args": [
+        "/home/sr/Projects/Workspace/mcp-forge/drupal-browser/bin/server.php"
+      ],
+      "env": {
+        "ARTIFACTS_DIR": "/home/sr/Projects/Workspace/mcp-forge/drupal-browser/artifacts"
+      }
+    }
+  }
+}

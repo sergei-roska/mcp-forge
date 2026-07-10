@@ -34,7 +34,7 @@ class InspectBundles {
             $limitVal = $limit ?: 50;
 
             $php = <<<PHP
-\$info = \\\\Drupal::service('entity_type.bundle.info')->getBundleInfo('$escapedTypeId');
+\$info = \\Drupal::service('entity_type.bundle.info')->getBundleInfo('$escapedTypeId');
 \$results = [];
 foreach (\$info as \$bundle => \$data) {
     \$results[] = ['bundle' => \$bundle, 'label' => (string)\$data['label']];

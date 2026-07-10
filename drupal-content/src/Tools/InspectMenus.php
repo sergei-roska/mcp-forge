@@ -31,7 +31,7 @@ class InspectMenus {
             $limitVal = $limit ?: 50;
 
             $php = <<<PHP
-\$menus = \\\\Drupal::entityTypeManager()->getStorage('menu')->loadMultiple();
+\$menus = \\Drupal::entityTypeManager()->getStorage('menu')->loadMultiple();
 \$results = [];
 foreach (\$menus as \$id => \$menu) {
     \$results[] = ['id' => \$id, 'label' => (string)\$menu->label()];

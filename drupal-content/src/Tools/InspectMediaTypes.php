@@ -35,10 +35,10 @@ class InspectMediaTypes {
 
             $php = <<<PHP
 \$bundle = '$escapedBundle';
-if (!\\\\Drupal::moduleHandler()->moduleExists('media')) {
+if (!\\Drupal::moduleHandler()->moduleExists('media')) {
     return ['items' => [], 'total' => 0];
 }
-\$types = \\\\Drupal::entityTypeManager()->getStorage('media_type')->loadMultiple();
+\$types = \\Drupal::entityTypeManager()->getStorage('media_type')->loadMultiple();
 \$results = [];
 foreach (\$types as \$id => \$type) {
     if (\$bundle && \$bundle !== \$id) continue;
@@ -46,7 +46,7 @@ foreach (\$types as \$id => \$type) {
         'bundle' => \$id,
         'label' => (string)\$type->label(),
         'source_plugin' => \$type->getSource()->getPluginId(),
-        'translatable' => \\\\Drupal::moduleHandler()->moduleExists('content_translation') && \\\\Drupal::service('content_translation.manager')->isEnabled('media', \$id),
+        'translatable' => \\Drupal::moduleHandler()->moduleExists('content_translation') && \\Drupal::service('content_translation.manager')->isEnabled('media', \$id),
     ];
 }
 \$total = count(\$results);

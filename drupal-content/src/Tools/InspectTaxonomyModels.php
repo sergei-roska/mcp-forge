@@ -35,10 +35,10 @@ class InspectTaxonomyModels {
 
             $php = <<<PHP
 \$vocab = '$escapedVocab';
-if (!\\\\Drupal::moduleHandler()->moduleExists('taxonomy')) {
+if (!\\Drupal::moduleHandler()->moduleExists('taxonomy')) {
     return ['items' => [], 'total' => 0];
 }
-\$storage = \\\\Drupal::entityTypeManager()->getStorage('taxonomy_vocabulary');
+\$storage = \\Drupal::entityTypeManager()->getStorage('taxonomy_vocabulary');
 \$items = \$vocab ? [\$storage->load(\$vocab)] : \$storage->loadMultiple();
 \$results = [];
 foreach (\$items as \$v) {

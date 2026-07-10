@@ -13,13 +13,18 @@ class InspectRenderArray {
         $this->adapter = $adapter;
     }
 
-    public function execute(string $target_type, string $target_id, string $view_mode = 'full', int $max_depth = 3): array {
+    public function execute(string $target_type = '', string $target_id = '', string $view_mode = 'full', int $max_depth = 3): array {
         try {
             $php = <<<'PHP'
-$type = $params['target_type'];
-$id = $params['target_id'];
+$type = $params['target_type'] ?? '';
+$id = $params['target_id'] ?? '';
 $view_mode = $params['view_mode'] ?? 'full';
 $max_depth = (int)($params['max_depth'] ?? 3);
+
+if (empty($type) || empty($id)) {
+    return ['error' => 'MISSING_PARAMETERS', 'message' => 'Both target_type and target_id are required.'];
+}
+
 $build = [];
 
 if ($type === 'block') {
@@ -32,6 +37,10 @@ if ($type === 'block') {
         $node = \Drupal\node\Entity\Node::load($id);
         if ($node) $build = \Drupal::entityTypeManager()->getViewBuilder('node')->view($node, $view_mode);
     }
+}
+
+if (empty($build)) {
+    return ['error' => 'ENTITY_NOT_FOUND', 'message' => "Could not load or view entity {$type}:{$id}"];
 }
 
 $stripNoise = function(&$arr, $depth, $max) use (&$stripNoise) {
@@ -55,6 +64,12 @@ PHP;
                 'view_mode' => $view_mode,
                 'max_depth' => $max_depth,
             ]);
+
+            if (isset($result['error'])) {
+                return Envelope::error($result['error'], $result['message'], 'Please verify target_type and target_id exist', [
+                    'tool' => 'inspect_render_array'
+                ]);
+            }
 
             return Envelope::ok(
                 "Render array for {$target_type}:{$target_id}.",

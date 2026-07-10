@@ -32,7 +32,7 @@ class InspectPermissions {
             $limitVal = $limit ?: 50;
 
             $php = <<<PHP
-\$all = \\\\Drupal::service('user.permissions')->getPermissions();
+\$all = \\Drupal::service('user.permissions')->getPermissions();
 \$results = [];
 \$query = '$escapedQuery';
 foreach (\$all as \$name => \$info) {

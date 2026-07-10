@@ -53,10 +53,7 @@ class DebugFailedOperations {
                     $stmt->execute($params);
                     foreach ($stmt->fetchAll() as $row) {
                         $vars = @unserialize((string) $row->variables);
-                        $msg  = (string) $row->message;
-                        if (is_array($vars)) {
-                            $msg = strip_tags(strtr($msg, $vars));
-                        }
+                        $msg  = Envelope::safeTranslate((string) $row->message, $vars);
                         $failures[] = [
                             'domain'    => 'watchdog',
                             'timestamp' => date('Y-m-d\TH:i:sP', (int) $row->timestamp),

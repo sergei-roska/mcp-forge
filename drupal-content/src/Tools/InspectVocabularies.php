@@ -31,10 +31,10 @@ class InspectVocabularies {
             $limitVal = $limit ?: 50;
 
             $php = <<<PHP
-if (!\\\\Drupal::moduleHandler()->moduleExists('taxonomy')) {
+if (!\\Drupal::moduleHandler()->moduleExists('taxonomy')) {
     return ['items' => [], 'total' => 0];
 }
-\$v = \\\\Drupal::entityTypeManager()->getStorage('taxonomy_vocabulary')->loadMultiple();
+\$v = \\Drupal::entityTypeManager()->getStorage('taxonomy_vocabulary')->loadMultiple();
 \$results = [];
 foreach (\$v as \$id => \$voc) {
     \$results[] = ['vid' => \$id, 'name' => (string)\$voc->label()];

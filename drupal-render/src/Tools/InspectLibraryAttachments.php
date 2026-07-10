@@ -13,11 +13,15 @@ class InspectLibraryAttachments {
         $this->adapter = $adapter;
     }
 
-    public function execute(string $target_type, string $target_id): array {
+    public function execute(string $target_type = '', string $target_id = ''): array {
         try {
             $php = <<<'PHP'
-$type = $params['target_type'];
-$id = $params['target_id'];
+$type = $params['target_type'] ?? '';
+$id = $params['target_id'] ?? '';
+if (empty($type) || empty($id)) {
+    return ['error' => 'MISSING_PARAMETERS', 'message' => 'Both target_type and target_id are required.'];
+}
+
 $build = [];
 if ($type === 'block') {
     if (class_exists('\Drupal\block\Entity\Block')) {
@@ -30,6 +34,11 @@ if ($type === 'block') {
         if ($entity) $build = \Drupal::entityTypeManager()->getViewBuilder('node')->view($entity);
     }
 }
+
+if (empty($build)) {
+    return ['error' => 'ENTITY_NOT_FOUND', 'message' => "Could not load or view entity {$type}:{$id}"];
+}
+
 return [
     'libraries' => $build['#attached']['library'] ?? [],
     'drupalSettings_keys' => isset($build['#attached']['drupalSettings']) ? array_keys($build['#attached']['drupalSettings']) : [],
@@ -40,6 +49,13 @@ PHP;
                 'target_type' => $target_type,
                 'target_id' => $target_id,
             ]);
+
+            if (isset($result['error'])) {
+                return Envelope::error($result['error'], $result['message'], 'Please verify target_type and target_id exist', [
+                    'tool' => 'inspect_library_attachments'
+                ]);
+            }
+
             $count = count($result['libraries'] ?? []);
 
             return Envelope::ok(

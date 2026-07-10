@@ -72,10 +72,7 @@ class DebugCronState {
                     $recentRuns = [];
                     foreach ($wdStmt->fetchAll() as $wdRow) {
                         $vars = @unserialize((string) $wdRow->variables);
-                        $msg  = (string) $wdRow->message;
-                        if (is_array($vars)) {
-                            $msg = strip_tags(strtr($msg, $vars));
-                        }
+                        $msg  = Envelope::safeTranslate((string) $wdRow->message, $vars);
                         $recentRuns[] = [
                             'timestamp' => date('Y-m-d\TH:i:sP', (int) $wdRow->timestamp),
                             'message'   => $msg,

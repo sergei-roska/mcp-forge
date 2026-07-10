@@ -28,10 +28,10 @@ class SummarizeEditorialModel {
 \$entity_type = '$escapedEntityType';
 \$bundle = '$escapedBundle';
 
-\$info = \\\\Drupal::service('entity_type.bundle.info')->getBundleInfo(\$entity_type);
+\$info = \\Drupal::service('entity_type.bundle.info')->getBundleInfo(\$entity_type);
 \$bundles_count = count(\$info);
 
-\$manager = \\\\Drupal::service('entity_field.manager');
+\$manager = \\Drupal::service('entity_field.manager');
 \$results_graph = [];
 \$bundles = \$bundle ? [\$bundle] : array_keys(\$info);
 
@@ -56,8 +56,8 @@ foreach (\$bundles as \$b) {
 
 \$moderation = ['moderated' => false];
 \$target_bundle = \$bundle ?: (count(\$bundles) > 0 ? \$bundles[0] : null);
-if (\$target_bundle && \\\\Drupal::moduleHandler()->moduleExists('content_moderation')) {
-    \$workflows = \\\\Drupal::entityTypeManager()->getStorage('workflow')->loadMultiple();
+if (\$target_bundle && \\Drupal::moduleHandler()->moduleExists('content_moderation')) {
+    \$workflows = \\Drupal::entityTypeManager()->getStorage('workflow')->loadMultiple();
     foreach (\$workflows as \$w) {
         \$config = \$w->getTypePlugin()->getConfiguration();
         if (isset(\$config['entity_types'][\$entity_type]) && in_array(\$target_bundle, \$config['entity_types'][\$entity_type])) {

@@ -85,7 +85,7 @@ class DrushAdapter {
 
         // Standard Drupal container bootstrap wrapper
         $wrapper = <<<PHP
-\$bootstrap_ok = class_exists('\\\\Drupal') && \\\\Drupal::hasContainer();
+\$bootstrap_ok = class_exists('\\\\Drupal') && \\Drupal::hasContainer();
 if (!\$bootstrap_ok) {
     echo json_encode(['error' => 'DRUPAL_NOT_BOOTSTRAPPED', 'message' => 'Drupal container not initialized.']);
     exit(1);
@@ -93,7 +93,7 @@ if (!\$bootstrap_ok) {
 try {
     \$result = eval(base64_decode('$base64Payload'));
     echo json_encode(\$result, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
-} catch (\\\\Throwable \$e) {
+} catch (\\Throwable \$e) {
     echo json_encode(['error' => 'PHP_EXECUTION_ERROR', 'message' => \$e->getMessage() . ' in ' . \$e->getFile() . ':' . \$e->getLine()]);
     exit(1);
 }

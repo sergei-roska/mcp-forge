@@ -84,6 +84,8 @@ class PdoAdapter {
         }
 
         // Minimal stubs to survive settings.php include
+        $app_root  = $this->drupalRoot;
+        $site_path = 'sites/default';
         $databases = [];
         $settings  = [];
         $config    = [];

@@ -13,7 +13,7 @@ class FindPreprocessChain {
         $this->adapter = $adapter;
     }
 
-    public function execute(string $theme_hook): array {
+    public function execute(string $theme_hook = ''): array {
         try {
             $php = <<<'PHP'
 $theme_hook = $params['theme_hook'];

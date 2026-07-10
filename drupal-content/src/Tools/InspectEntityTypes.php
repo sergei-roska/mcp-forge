@@ -32,7 +32,7 @@ class InspectEntityTypes {
             $limitVal = $limit ?: 50;
 
             $php = <<<PHP
-\$definitions = \\\\Drupal::entityTypeManager()->getDefinitions();
+\$definitions = \\Drupal::entityTypeManager()->getDefinitions();
 \$query = '$escapedQuery';
 
 \$results = [];

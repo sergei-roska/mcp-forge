@@ -27,9 +27,9 @@ class InspectReferenceGraph {
             $php = <<<PHP
 \$entity_type = '$escapedEntityType';
 \$bundle = '$escapedBundle';
-\$manager = \\\\Drupal::service('entity_field.manager');
+\$manager = \\Drupal::service('entity_field.manager');
 \$results = [];
-\$bundles = \$bundle ? [\$bundle] : array_keys(\\\\Drupal::service('entity_type.bundle.info')->getBundleInfo(\$entity_type));
+\$bundles = \$bundle ? [\$bundle] : array_keys(\\Drupal::service('entity_type.bundle.info')->getBundleInfo(\$entity_type));
 
 foreach (\$bundles as \$b) {
     \$fields = \$manager->getFieldDefinitions(\$entity_type, \$b);

@@ -25,13 +25,13 @@ class InspectModeration {
             $escapedBundle = $bundle ? addslashes($bundle) : '';
 
             $php = <<<PHP
-if (!\\\\Drupal::moduleHandler()->moduleExists('content_moderation')) {
+if (!\\Drupal::moduleHandler()->moduleExists('content_moderation')) {
     return ['moderated' => false];
 }
 \$id = '$escapedEntityType';
 \$b = '$escapedBundle';
 
-\$workflows = \\\\Drupal::entityTypeManager()->getStorage('workflow')->loadMultiple();
+\$workflows = \\Drupal::entityTypeManager()->getStorage('workflow')->loadMultiple();
 foreach (\$workflows as \$w) {
     \$config = \$w->getTypePlugin()->getConfiguration();
     if (isset(\$config['entity_types'][\$id]) && in_array(\$b, \$config['entity_types'][\$id])) {

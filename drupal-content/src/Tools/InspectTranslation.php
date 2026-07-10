@@ -27,10 +27,10 @@ class InspectTranslation {
             $php = <<<PHP
 \$id = '$escapedEntityType';
 \$b = '$escapedBundle';
-if (!\\\\Drupal::moduleHandler()->moduleExists('content_translation')) {
+if (!\\Drupal::moduleHandler()->moduleExists('content_translation')) {
     return ['translatable' => false, 'module_enabled' => false];
 }
-\$manager = \\\\Drupal::service('content_translation.manager');
+\$manager = \\Drupal::service('content_translation.manager');
 return [
     'translatable' => \$manager->isEnabled(\$id, \$b),
     'module_enabled' => true

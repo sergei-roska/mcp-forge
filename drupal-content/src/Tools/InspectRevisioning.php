@@ -25,7 +25,7 @@ class InspectRevisioning {
 
             $php = <<<PHP
 \$id = '$escapedEntityType';
-\$type = \\\\Drupal::entityTypeManager()->getDefinition(\$id);
+\$type = \\Drupal::entityTypeManager()->getDefinition(\$id);
 return [
     'revisionable' => \$type->isRevisionable(),
     'revision_ui' => \$type->hasHandlerClass('revision'),

@@ -48,4 +48,29 @@ class Envelope {
             ]
         ];
     }
+
+    public static function safeTranslate(string $message, mixed $variables): string {
+        if (!is_array($variables)) {
+            return $message;
+        }
+        $safeVars = [];
+        foreach ($variables as $k => $v) {
+            if (is_scalar($v)) {
+                $safeVars[$k] = (string) $v;
+            } elseif (is_null($v)) {
+                $safeVars[$k] = '';
+            } elseif (is_object($v)) {
+                if ($v instanceof \__PHP_Incomplete_Class) {
+                    $safeVars[$k] = json_encode((array) $v);
+                } elseif (method_exists($v, '__toString')) {
+                    $safeVars[$k] = (string) $v;
+                } else {
+                    $safeVars[$k] = json_encode((array) $v);
+                }
+            } else {
+                $safeVars[$k] = json_encode($v);
+            }
+        }
+        return strip_tags(strtr($message, $safeVars));
+    }
 }

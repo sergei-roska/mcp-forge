@@ -41,7 +41,7 @@ class InspectFieldUsage {
 \$entity_type = '$escapedEntityType';
 \$bundle_filter = '$escapedBundle';
 \$query = strtolower('$escapedQuery');
-\$manager = \\\\Drupal::service('entity_field.manager');
+\$manager = \\Drupal::service('entity_field.manager');
 
 \$results = [];
 if (\$bundle_filter) {

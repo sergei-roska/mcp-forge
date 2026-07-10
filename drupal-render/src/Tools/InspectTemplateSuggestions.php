@@ -13,12 +13,72 @@ class InspectTemplateSuggestions {
         $this->adapter = $adapter;
     }
 
-    public function execute(string $theme_hook): array {
+    public function execute(string $theme_hook = ''): array {
         try {
             $php = <<<'PHP'
 $theme_hook = $params['theme_hook'];
-$suggestions = \Drupal::moduleHandler()->invokeAll('theme_suggestions_' . $theme_hook, [[]]);
-\Drupal::moduleHandler()->alter('theme_suggestions_' . $theme_hook, $suggestions, []);
+$variables = [];
+
+$get_dummy_entity = function($entity_type) {
+    try {
+        $storage = \Drupal::entityTypeManager()->getStorage($entity_type);
+        $ids = $storage->getQuery()->range(0, 1)->accessCheck(FALSE)->execute();
+        if (!empty($ids)) {
+            return $storage->load(reset($ids));
+        }
+        $values = [];
+        if ($entity_type === 'node') {
+            $values = ['type' => 'page', 'title' => 'Dummy'];
+        } elseif ($entity_type === 'taxonomy_term') {
+            $values = ['vid' => 'tags', 'name' => 'Dummy'];
+        }
+        return $storage->create($values);
+    } catch (\Throwable $e) {
+        return null;
+    }
+};
+
+if ($theme_hook === 'node') {
+    $variables['elements'] = [
+        '#node' => $get_dummy_entity('node'),
+        '#view_mode' => 'full',
+    ];
+} elseif ($theme_hook === 'block') {
+    $variables['elements'] = [
+        '#block' => $get_dummy_entity('block'),
+        '#configuration' => [],
+        '#plugin_id' => 'dummy',
+        '#id' => 'dummy',
+        '#base_plugin_id' => 'dummy',
+        '#derivative_plugin_id' => 'dummy',
+    ];
+} elseif ($theme_hook === 'media') {
+    $variables['elements'] = [
+        '#media' => $get_dummy_entity('media'),
+        '#view_mode' => 'full',
+    ];
+} elseif ($theme_hook === 'taxonomy_term') {
+    $variables['elements'] = [
+        '#taxonomy_term' => $get_dummy_entity('taxonomy_term'),
+        '#view_mode' => 'full',
+    ];
+} elseif ($theme_hook === 'user') {
+    $variables['elements'] = [
+        '#user' => $get_dummy_entity('user'),
+        '#view_mode' => 'full',
+    ];
+} elseif ($theme_hook === 'field') {
+    $variables['element'] = [
+        '#field_name' => 'dummy_field',
+        '#entity_type' => 'node',
+        '#bundle' => 'page',
+        '#object' => $get_dummy_entity('node'),
+        '#view_mode' => 'full',
+    ];
+}
+
+$suggestions = \Drupal::moduleHandler()->invokeAll('theme_suggestions_' . $theme_hook, [$variables]);
+\Drupal::moduleHandler()->alter('theme_suggestions_' . $theme_hook, $suggestions, $variables);
 return [
     'theme_hook' => $theme_hook,
     'suggestions' => array_reverse($suggestions),

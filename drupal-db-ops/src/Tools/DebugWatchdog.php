@@ -88,10 +88,7 @@ class DebugWatchdog {
             $items = [];
             foreach ($rows as $row) {
                 $vars    = @unserialize((string) $row->variables);
-                $message = (string) $row->message;
-                if (is_array($vars)) {
-                    $message = strip_tags(strtr($message, $vars));
-                }
+                $message = Envelope::safeTranslate((string) $row->message, $vars);
                 $items[] = [
                     'event_id'  => (int)   $row->wid,
                     'timestamp' => date('Y-m-d\TH:i:sP', (int) $row->timestamp),

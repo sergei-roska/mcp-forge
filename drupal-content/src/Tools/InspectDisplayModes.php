@@ -27,7 +27,7 @@ class InspectDisplayModes {
             $php = <<<PHP
 \$entity_type = '$escapedEntityType';
 \$bundle = '$escapedBundle';
-\$repo = \\\\Drupal::service('entity_display.repository');
+\$repo = \\Drupal::service('entity_display.repository');
 \$view_modes = \$repo->getViewModeOptionsByBundle(\$entity_type, \$bundle);
 \$form_modes = \$repo->getFormModeOptionsByBundle(\$entity_type, \$bundle);
 

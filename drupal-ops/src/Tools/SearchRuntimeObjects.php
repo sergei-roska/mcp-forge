@@ -15,8 +15,8 @@ class SearchRuntimeObjects {
     }
 
     public function execute(
-        #[Schema(description: "Search term to match across entity types, modules, and routes")]
-        string $query
+        #[Schema(description: "Search term to match across entity types, modules, and routes. Leave empty to return a broad sample from all registries.")]
+        string $query = ''
     ): array {
         try {
             $params = ['query' => $query];
@@ -46,8 +46,9 @@ PHP;
 
             $totalFound = count($res['entity_types'] ?? []) + count($res['modules'] ?? []) + count($res['routes'] ?? []);
 
+            $label = $query !== '' ? "query '$query'" : 'all registries (no filter)';
             return Envelope::ok(
-                "Found $totalFound matching runtime objects for query '$query'.",
+                "Found $totalFound matching runtime objects for $label.",
                 [$res],
                 ['returned' => 1, 'total' => 1],
                 ['tool' => 'search_runtime_objects']

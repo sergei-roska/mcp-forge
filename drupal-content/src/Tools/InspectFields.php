@@ -39,7 +39,7 @@ class InspectFields {
             $php = <<<PHP
 \$entity_type = '$escapedTypeId';
 \$bundle = '$escapedBundle';
-\$manager = \\\\Drupal::service('entity_field.manager');
+\$manager = \\Drupal::service('entity_field.manager');
 \$definitions = \$bundle ? \$manager->getFieldDefinitions(\$entity_type, \$bundle) : \$manager->getBaseFieldDefinitions(\$entity_type);
 \$results = [];
 foreach (\$definitions as \$name => \$f) {
