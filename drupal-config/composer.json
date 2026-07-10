@@ -1,7 +1,7 @@
 {
     "name": "drupal-mcp/config",
     "type": "project",
-    "description": "Drupal MCP Config Intelligence Server",
+    "description": "Inspect Drupal configuration, dependencies, splits, recipes, state, and active-versus-sync drift through Drush.",
     "license": "MIT",
     "require": {
         "php": ">=8.1",

@@ -1,6 +1,6 @@
 {
     "name": "drupal-mcp/browser",
-    "description": "Drupal MCP server for browser-based page observation via Playwright",
+    "description": "Read-only browser inspection for URLs via Playwright: sessions, screenshots, DOM excerpts, layout metrics, and page snapshots.",
     "type": "project",
     "require": {
         "php": ">=8.1",

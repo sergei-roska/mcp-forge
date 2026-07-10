@@ -42,14 +42,14 @@ $container->set(OpenPageSession::class, $openPageSession);
 $builder->addTool(
     handler: [OpenPageSession::class, 'execute'],
     name: 'open_page_session',
-    description: 'Open a browser session at a URL. Returns a session_id for subsequent tools.',
+    description: 'Open a Playwright page for subsequent inspection. Call first for any browser workflow; returns the session_id required by all other tools and waits according to wait_until.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
-            'url'        => ['type' => 'string', 'description' => 'Target URL to open.'],
-            'wait_until' => ['type' => 'string', 'description' => 'Navigation wait condition: load, domcontentloaded, networkidle, or commit.'],
-            'width'      => ['type' => 'integer', 'description' => 'Viewport width in pixels.'],
-            'height'     => ['type' => 'integer', 'description' => 'Viewport height in pixels.'],
+            'url'        => ['type' => 'string', 'description' => 'Absolute URL to navigate to. The returned session remains open for subsequent browser tools.'],
+            'wait_until' => ['type' => 'string', 'description' => 'When navigation is considered complete: load, domcontentloaded, networkidle, or commit. Choose networkidle only when the page settles.'],
+            'width'      => ['type' => 'integer', 'description' => 'Initial viewport width in CSS pixels.'],
+            'height'     => ['type' => 'integer', 'description' => 'Initial viewport height in CSS pixels.'],
         ]
     ]
 );
@@ -59,11 +59,11 @@ $container->set(CaptureFullPageScreenshot::class, $captureFullPageScreenshot);
 $builder->addTool(
     handler: [CaptureFullPageScreenshot::class, 'execute'],
     name: 'capture_full_page_screenshot',
-    description: 'Save screenshot of entire page height. Returns file path.',
+    description: 'Capture the full scrollable page from an active session. Use when visual evidence must include content below the viewport; returns the saved artifact path.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
-            'session_id' => ['type' => 'string', 'description' => 'Active browser session ID.'],
+            'session_id' => ['type' => 'string', 'description' => 'session_id returned by open_page_session; identifies the page to inspect.'],
         ]
     ]
 );
@@ -73,7 +73,7 @@ $container->set(CaptureViewportScreenshot::class, $captureViewportScreenshot);
 $builder->addTool(
     handler: [CaptureViewportScreenshot::class, 'execute'],
     name: 'capture_viewport_screenshot',
-    description: 'Save screenshot of visible viewport area. Returns file path.',
+    description: 'Capture only the currently visible viewport of an active session. Use for above-the-fold or viewport-specific visual checks; returns the saved artifact path.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -87,7 +87,7 @@ $container->set(CaptureRegionScreenshot::class, $captureRegionScreenshot);
 $builder->addTool(
     handler: [CaptureRegionScreenshot::class, 'execute'],
     name: 'capture_region_screenshot',
-    description: 'Save screenshot of element bounding box or specific pixel region. Returns file path.',
+    description: 'Capture a selected page region from an active session. Prefer selector for an element; otherwise provide x, y, width, and height pixel coordinates; returns the saved artifact path.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -106,7 +106,7 @@ $container->set(InspectDomExcerpt::class, $inspectDomExcerpt);
 $builder->addTool(
     handler: [InspectDomExcerpt::class, 'execute'],
     name: 'inspect_dom_excerpt',
-    description: 'Extract HTML content from an element matching a CSS selector.',
+    description: 'Extract innerHTML or outerHTML for one CSS-selected element in an active session. Use to inspect exact markup; max_chars limits the returned text.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -123,7 +123,7 @@ $container->set(InspectLayout::class, $inspectLayout);
 $builder->addTool(
     handler: [InspectLayout::class, 'execute'],
     name: 'inspect_layout',
-    description: 'Get bounding boxes and computed CSS styles for a list of selectors.',
+    description: 'Inspect geometry and computed CSS for multiple CSS selectors in an active session. Use to diagnose layout or visibility; returns one result per selector.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -138,7 +138,7 @@ $container->set(CapturePageSnapshot::class, $capturePageSnapshot);
 $builder->addTool(
     handler: [CapturePageSnapshot::class, 'execute'],
     name: 'capture_page_snapshot',
-    description: 'Get lightweight DOM tree: tag, ID, classes, and text preview for nodes.',
+    description: 'Return a bounded DOM outline with tags, IDs, classes, and text previews. Use for structural page discovery before targeted DOM or layout inspection; max_nodes limits output size.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -153,7 +153,7 @@ $container->set(ClosePageSession::class, $closePageSession);
 $builder->addTool(
     handler: [ClosePageSession::class, 'execute'],
     name: 'close_page_session',
-    description: 'Close a browser session and release resources.',
+    description: 'Close an active browser session and release its Playwright resources. Call after the browser workflow is complete; returns the close result.',
     inputSchema: [
         'type' => 'object',
         'properties' => [

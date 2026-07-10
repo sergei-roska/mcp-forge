@@ -1,6 +1,6 @@
 {
     "name": "drupal-mcp/render",
-    "description": "Drupal MCP server for render and theming inspection",
+    "description": "Inspect Drupal themes and render resolution: hooks, templates, preprocess chains, render arrays, libraries, blocks, and SDCs.",
     "type": "project",
     "require": {
         "php": ">=8.1",

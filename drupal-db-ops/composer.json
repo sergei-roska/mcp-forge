@@ -1,6 +1,6 @@
 {
     "name": "drupal-mcp/db-ops",
-    "description": "Drupal MCP server for SQL-only database operations (no Drupal container, direct PDO)",
+    "description": "Read Drupal operational and configuration data directly from SQL when a bootstrapped Drupal runtime is unavailable.",
     "type": "project",
     "require": {
         "php": ">=8.1",

@@ -40,73 +40,73 @@ $builder = Server::builder()
 $inspectConfigObject = new InspectConfigObject($adapter);
 $container->set(InspectConfigObject::class, $inspectConfigObject);
 $builder->addTool(
-    [InspectConfigObject::class, 'execute'],
-    'inspect_config_object',
-    'Read a specific configuration object from active storage, sync directory, or both.'
+    handler: [InspectConfigObject::class, 'execute'],
+    name: 'inspect_config_object',
+    description: 'Read a specific configuration object from active storage, sync directory, or both.'
 );
 
 $traceConfigDependencies = new TraceConfigDependencies($adapter);
 $container->set(TraceConfigDependencies::class, $traceConfigDependencies);
 $builder->addTool(
-    [TraceConfigDependencies::class, 'execute'],
-    'trace_config_dependencies',
-    'Trace dependencies (what it requires) and dependents (what requires it) for a configuration object.'
+    handler: [TraceConfigDependencies::class, 'execute'],
+    name: 'trace_config_dependencies',
+    description: 'Trace dependencies (what it requires) and dependents (what requires it) for a configuration object.'
 );
 
 $findConfigOwner = new FindConfigOwner($adapter);
 $container->set(FindConfigOwner::class, $findConfigOwner);
 $builder->addTool(
-    [FindConfigOwner::class, 'execute'],
-    'find_config_owner',
-    'Identify which module or theme provides the default/installation configuration file for a given config object.'
+    handler: [FindConfigOwner::class, 'execute'],
+    name: 'find_config_owner',
+    description: 'Identify which module or theme provides the default/installation configuration file for a given config object.'
 );
 
 $analyzeConfigImpact = new AnalyzeConfigImpact($adapter);
 $container->set(AnalyzeConfigImpact::class, $analyzeConfigImpact);
 $builder->addTool(
-    [AnalyzeConfigImpact::class, 'execute'],
-    'analyze_config_impact',
-    'Analyze deployment risks, affected domains, and dependents for a configuration object before importing changes.'
+    handler: [AnalyzeConfigImpact::class, 'execute'],
+    name: 'analyze_config_impact',
+    description: 'Analyze deployment risks, affected domains, and dependents for a configuration object before importing changes.'
 );
 
 $inspectConfigSplitState = new InspectConfigSplitState($adapter);
 $container->set(InspectConfigSplitState::class, $inspectConfigSplitState);
 $builder->addTool(
-    [InspectConfigSplitState::class, 'execute'],
-    'inspect_config_split_state',
-    'List config splits (config_split entities) with their status (active/inactive) and split configuration files.'
+    handler: [InspectConfigSplitState::class, 'execute'],
+    name: 'inspect_config_split_state',
+    description: 'List config splits (config_split entities) with their status (active/inactive) and split configuration files.'
 );
 
 $inspectRecipeState = new InspectRecipeState($adapter);
 $container->set(InspectRecipeState::class, $inspectRecipeState);
 $builder->addTool(
-    [InspectRecipeState::class, 'execute'],
-    'inspect_recipe_state',
-    'Check status, managed configurations, and drift state of applied Drupal Recipes.'
+    handler: [InspectRecipeState::class, 'execute'],
+    name: 'inspect_recipe_state',
+    description: 'Check status, managed configurations, and drift state of applied Drupal Recipes.'
 );
 
 $summarizeDeploymentRisk = new SummarizeDeploymentRisk($adapter);
 $container->set(SummarizeDeploymentRisk::class, $summarizeDeploymentRisk);
 $builder->addTool(
-    [SummarizeDeploymentRisk::class, 'execute'],
-    'summarize_deployment_risk',
-    'Generate a risk report of unexported configuration changes (drifts) and active splits before deployment.'
+    handler: [SummarizeDeploymentRisk::class, 'execute'],
+    name: 'summarize_deployment_risk',
+    description: 'Generate a risk report of unexported configuration changes (drifts) and active splits before deployment.'
 );
 
 $debugStateSystem = new DebugStateSystem($adapter);
 $container->set(DebugStateSystem::class, $debugStateSystem);
 $builder->addTool(
-    [DebugStateSystem::class, 'execute'],
-    'debug_state_system',
-    'Read key-value data from the Drupal State system for specific allowed keys or profiles. Mirrored for availability in config context; canonical SQL impl lives in drupal-db-ops.'
+    handler: [DebugStateSystem::class, 'execute'],
+    name: 'debug_state_system',
+    description: 'Read key-value data from the Drupal State system for specific allowed keys or profiles. Mirrored for availability in config context; canonical SQL impl lives in drupal-db-ops.'
 );
 
 $diffActiveVsSync = new DiffActiveVsSync($adapter);
 $container->set(DiffActiveVsSync::class, $diffActiveVsSync);
 $builder->addTool(
-    [DiffActiveVsSync::class, 'execute'],
-    'diff_active_vs_sync',
-    'Compare active configuration in the database with the configuration file in sync directory.'
+    handler: [DiffActiveVsSync::class, 'execute'],
+    name: 'diff_active_vs_sync',
+    description: 'Compare active configuration in the database with the configuration file in sync directory.'
 );
 
 $detectConfigDrift = new DetectConfigDrift($adapter);

@@ -43,89 +43,89 @@ $builder = Server::builder()
 $listCustomModules = new ListCustomModules($adapter);
 $container->set(ListCustomModules::class, $listCustomModules);
 $builder->addTool(
-    [ListCustomModules::class, 'execute'],
-    'list_custom_modules',
-    'List installed custom modules and their paths by scanning the directory structure.'
+    handler: [ListCustomModules::class, 'execute'],
+    name: 'list_custom_modules',
+    description: 'List installed custom modules and their paths by scanning the directory structure.'
 );
 
 $findHookImplementations = new FindHookImplementations($adapter);
 $container->set(FindHookImplementations::class, $findHookImplementations);
 $builder->addTool(
-    [FindHookImplementations::class, 'execute'],
-    'find_hook_implementations',
-    'Locate where a specific Drupal hook is implemented across all custom/contrib modules.'
+    handler: [FindHookImplementations::class, 'execute'],
+    name: 'find_hook_implementations',
+    description: 'Locate where a specific Drupal hook is implemented across all custom/contrib modules.'
 );
 
 $findServiceDefinitions = new FindServiceDefinitions($adapter);
 $container->set(FindServiceDefinitions::class, $findServiceDefinitions);
 $builder->addTool(
-    [FindServiceDefinitions::class, 'execute'],
-    'find_service_definitions',
-    'Map service IDs and PHP classes defined in *.services.yml files.'
+    handler: [FindServiceDefinitions::class, 'execute'],
+    name: 'find_service_definitions',
+    description: 'Map service IDs and PHP classes defined in *.services.yml files.'
 );
 
 $findEventSubscribers = new FindEventSubscribers($adapter);
 $container->set(FindEventSubscribers::class, $findEventSubscribers);
 $builder->addTool(
-    [FindEventSubscribers::class, 'execute'],
-    'find_event_subscribers',
-    'Identify Symfony event subscribers configured in service files or classes.'
+    handler: [FindEventSubscribers::class, 'execute'],
+    name: 'find_event_subscribers',
+    description: 'Identify Symfony event subscribers configured in service files or classes.'
 );
 
 $findPluginClasses = new FindPluginClasses($adapter);
 $container->set(FindPluginClasses::class, $findPluginClasses);
 $builder->addTool(
-    [FindPluginClasses::class, 'execute'],
-    'find_plugin_classes',
-    'Search for classes annotated or registered as plugins of a specific type.'
+    handler: [FindPluginClasses::class, 'execute'],
+    name: 'find_plugin_classes',
+    description: 'Search for classes annotated or registered as plugins of a specific type.'
 );
 
 $findFormClasses = new FindFormClasses($adapter);
 $container->set(FindFormClasses::class, $findFormClasses);
 $builder->addTool(
-    [FindFormClasses::class, 'execute'],
-    'find_form_classes',
-    'Map form class names to their PHP file paths.'
+    handler: [FindFormClasses::class, 'execute'],
+    name: 'find_form_classes',
+    description: 'Map form class names to their PHP file paths.'
 );
 
 $findControllerHandlers = new FindControllerHandlers($adapter);
 $container->set(FindControllerHandlers::class, $findControllerHandlers);
 $builder->addTool(
-    [FindControllerHandlers::class, 'execute'],
-    'find_controller_handlers',
-    'Map route definitions inside *.routing.yml files to their controller classes and methods.'
+    handler: [FindControllerHandlers::class, 'execute'],
+    name: 'find_controller_handlers',
+    description: 'Map route definitions inside *.routing.yml files to their controller classes and methods.'
 );
 
 $findPreprocessFunctions = new FindPreprocessFunctions($adapter);
 $container->set(FindPreprocessFunctions::class, $findPreprocessFunctions);
 $builder->addTool(
-    [FindPreprocessFunctions::class, 'execute'],
-    'find_preprocess_functions',
-    'Identify theme preprocess functions in .theme and .module files.'
+    handler: [FindPreprocessFunctions::class, 'execute'],
+    name: 'find_preprocess_functions',
+    description: 'Identify theme preprocess functions in .theme and .module files.'
 );
 
 $findDrushCommands = new FindDrushCommands($adapter);
 $container->set(FindDrushCommands::class, $findDrushCommands);
 $builder->addTool(
-    [FindDrushCommands::class, 'execute'],
-    'find_drush_commands',
-    'Scan codebase for classes defining custom Drush commands.'
+    handler: [FindDrushCommands::class, 'execute'],
+    name: 'find_drush_commands',
+    description: 'Scan codebase for classes defining custom Drush commands.'
 );
 
 $traceRuntimeToCode = new TraceRuntimeToCode($adapter);
 $container->set(TraceRuntimeToCode::class, $traceRuntimeToCode);
 $builder->addTool(
-    [TraceRuntimeToCode::class, 'execute'],
-    'trace_runtime_to_code',
-    'Unified entry point to resolve a runtime symbol back to its static file location.'
+    handler: [TraceRuntimeToCode::class, 'execute'],
+    name: 'trace_runtime_to_code',
+    description: 'Unified entry point to resolve a runtime symbol back to its static file location.'
 );
 
 $summarizeCodeInventory = new SummarizeCodeInventory($adapter);
 $container->set(SummarizeCodeInventory::class, $summarizeCodeInventory);
 $builder->addTool(
-    [SummarizeCodeInventory::class, 'execute'],
-    'summarize_code_inventory',
-    'Generates a narrative overview summarizing custom modules, total routes, and services discovered.'
+    handler: [SummarizeCodeInventory::class, 'execute'],
+    name: 'summarize_code_inventory',
+    description: 'Generates a narrative overview summarizing custom modules, total routes, and services discovered.'
 );
 
 $readSyncConfig = new ReadSyncConfig($adapter);

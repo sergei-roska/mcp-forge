@@ -1,6 +1,6 @@
 {
     "name": "drupal-mcp/content",
-    "description": "Drupal MCP server for content model inspection",
+    "description": "Inspect Drupal content models: entity types, bundles, fields, references, taxonomies, displays, translation, moderation, and permissions.",
     "type": "project",
     "require": {
         "php": ">=8.1",

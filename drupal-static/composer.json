@@ -1,7 +1,7 @@
 {
     "name": "drupal-mcp/static",
     "type": "project",
-    "description": "Drupal MCP Static Analyzer Server",
+    "description": "Analyze Drupal source files without bootstrapping Drupal: modules, hooks, services, events, plugins, forms, routes, preprocessors, commands, and config sync.",
     "license": "MIT",
     "require": {
         "php": ">=8.1",

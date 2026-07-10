@@ -1,6 +1,6 @@
 {
     "name": "drupal-mcp/ops",
-    "description": "Drupal MCP server for site operations and debugging",
+    "description": "Inspect live Drupal runtime health, logs, queues, cron, cache, updates, modules, services, plugins, and routes through Drush.",
     "type": "project",
     "require": {
         "php": ">=8.1",
