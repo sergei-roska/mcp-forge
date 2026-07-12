@@ -1,157 +1,91 @@
-# Drupal DB-Ops MCP Server (`drupal-db-ops`)
+# drupal-db-ops
 
-MCP server for Drupal database operations via **direct PDO** — no Drupal container, no Drush, no web server required. Reads `settings.php` to obtain credentials and connects directly to the database.
+Database-only MCP server for Drupal diagnostics. It reads settings.php, connects with PDO, and queries Drupal tables directly. It does not load the Drupal kernel, call Drush, or require a running Drupal container.
 
-This server is the lightweight alternative to `drupal-ops` and `drupal-config`. Enable it when only DB facts are needed and no Drupal kernel boot is available or desired.
+## Requirements and installation
 
-> **Mutual exclusivity**: Never enable `drupal-db-ops` together with `drupal-ops` or `drupal-config` — they cover the same data via different execution paths. Use one at a time.
+- PHP 8.1 or newer.
+- mcp/sdk, symfony/process 6.x or 7.x, symfony/yaml 6.x or 7.x, and drupal-mcp/shared-args.
+- A Drupal project with sites/default/settings.php.
+- PDO and a MySQL/MariaDB or PostgreSQL PDO driver.
+- Database credentials in the $databases variable of settings.php.
+
+~~~bash
+composer require --dev drupal-mcp/db-ops
+# or
+composer global require drupal-mcp/db-ops
+~~~
+
+The resolver checks PROJECT_ROOT, --project-root, local installation path, and CWD ancestors. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. The adapter reads DRUPAL_ROOT/sites/default/settings.php, supports nested and legacy database arrays, and applies Drupal table prefixes. The connection is lazy and opens on the first database operation.
+
+## MCP configuration
+
+~~~json
+{
+  "mcpServers": {
+    "drupal-db-ops": {
+      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-db-ops",
+      "env": {
+        "DRUPAL_ROOT": "/absolute/path/to/project/web"
+      }
+    }
+  }
+}
+~~~
+
+For a global binary started outside the project, add args with --project-root. DRUPAL_ROOT is optional when web/core or docroot/core can be detected.
+
+Do not enable this server together with drupal-ops or drupal-config unless duplicate database/runtime capabilities are intentional.
+
+## Response format
+
+Results contain ok, summary, data, counts, meta, and errors. meta.execution is pdo. Database failures are structured and the tools do not mutate the database.
 
 ## Tools
 
-### Debug / operations — SQL-only (9 tools)
+### Diagnostics
 
-| Tool | SQL target | Description |
-|------|-----------|-------------|
-| `debug_watchdog` | `watchdog` | Query the watchdog log with filters for severity, type, message text, and time range. |
-| `debug_queue_state` | `queue` | Inspect queue backlogs — item counts, ages, claimed item counts. |
-| `debug_cron_state` | `key_value` + `semaphore` | Read cron last-run timestamp and lock state from DB state. |
-| `debug_cache_state` | `cache_*` | Report cache bin existence, entry counts, and stale entry ratios. |
-| `debug_update_state` | `key_value` (system.schema) | Read installed module schema versions; optionally scan .install files for pending hooks. |
-| `debug_environment_summary` | `key_value` + `Drupal.php` | Summarize Drupal version, maintenance mode, PHP version, and DB driver. |
-| `debug_state_system` | `key_value` (state) | **Canonical SQL implementation.** Retrieve allowlisted Drupal state keys by name, prefix, or named profile. |
-| `debug_runtime_health` | composed SQL reads | Aggregate health check — returns `OK` or `WARNING` with alerts. |
-| `debug_failed_operations` | `watchdog` + `queue` + `key_value` | Cross-domain scan for failures: errors, stale queues, and cron staleness. |
+| Tool | Inputs | Output |
+|---|---|---|
+| debug_watchdog | wid, severity, type, query, since, until, uid, limit (50) | Watchdog records filtered by ID, severity, channel, message, time, or user. |
+| debug_queue_state | queue_name, include_claimed (false), include_failed_samples (false) | Queue sizes, claimed items, and optional failed/stale samples. |
+| debug_cron_state | include_recent_runs (false) | Cron timestamps, status, lock state, and optional recent run logs. |
+| debug_cache_state | bin, include_size_estimate (false), include_stale_samples (false) | Cache bins, counts, stale metrics, and optional CIDs. |
+| debug_update_state | include_pending (false), include_failed (false) | Schema versions, pending update hooks, and failure indicators. |
+| debug_environment_summary | include_runtime_versions (false) | Drupal version, maintenance mode, database details, and optional runtime versions. |
+| debug_state_system | keys array, prefix, allowlist_profile | Allowlisted Drupal State values. |
+| debug_runtime_health | include_domains (false), include_recommendations (false) | Aggregate health status, warnings, and recommendations. |
+| debug_failed_operations | since, severity_threshold (3), domains array | Cross-domain failures from watchdog, queues, cron, and updates. |
 
-### Config — SQL-only (5 tools)
+### Configuration diagnostics
 
-| Tool | SQL target | Description |
-|------|-----------|-------------|
-| `inspect_config_object` | `config` table | Read a config object from active DB or config/sync files. |
-| `diff_active_vs_sync` | `config` table + files | Diff one config object between active DB and sync file. |
-| `detect_config_drift` | `config` table + files | Scan all config for drift between active DB and config/sync directory. |
-| `analyze_config_impact` | derived from diff | Analyze deployment impact of a config object — risk level, touched domains, follow-ups. |
-| `summarize_deployment_risk` | derived from drift | Narrative deployment risk summary with highest-risk objects highlighted. |
+| Tool | Inputs | Output |
+|---|---|---|
+| inspect_config_object | required config_name; source = active, sync, or both | Active DB and/or sync YAML object. |
+| diff_active_vs_sync | required config_name; include_patch (false) | Status, changed keys, risk level, and optional active/sync payload. |
+| detect_config_drift | optional prefix and shared filters | Drift items and operation counts. |
+| analyze_config_impact | required config_name | Deployment risk, affected domains, dependents, and follow-ups. |
+| summarize_deployment_risk | no arguments | Overall drift, high-risk objects, blockers, and suggested checks. |
 
-## Installation
+For detect_config_drift, shared fields are limit (50), offset, sort, sort_direction, query, verbosity, summary_only, exclude_noise, and max_chars.
 
-You can install this package in two ways:
+## Examples
 
-### Option 1: Global Installation
-To use this server globally across multiple projects:
-```bash
-composer global require drupal-mcp/db-ops
-```
+~~~json
+{"tool":"debug_runtime_health","arguments":{"include_domains":true,"include_recommendations":true}}
+~~~
 
-### Option 2: Local Installation (Development Dependency)
-To install it as a development dependency inside your specific Drupal project:
-```bash
-composer require --dev drupal-mcp/db-ops
-```
+~~~json
+{"tool":"inspect_config_object","arguments":{"config_name":"system.site","source":"both"}}
+~~~
 
-## MCP Client Configuration
-
-To connect this server to your MCP client (e.g., Claude Desktop, Cursor, Gemini Code Assist), add the corresponding configuration depending on your installation method:
-
-### Option 1: If Installed Globally
-If your global composer bin directory is in your `$PATH`, you can use the global executable.
-
-Global installations are zero-config if your MCP client executes the server with its working directory set to a folder inside the target Drupal project. Otherwise, you must pass the project root path via the `PROJECT_ROOT` environment variable or `--project-root` CLI argument:
-
-```json
-{
-  "mcpServers": {
-    "drupal-db-ops": {
-      "command": "drupal-mcp-db-ops",
-      "args": ["--project-root=/path/to/your/drupal/project"]
-    }
-  }
-}
-```
-*(If the global bin path is not in your `$PATH`, use `/absolute/path/to/home/.composer/vendor/bin/drupal-mcp-db-ops` as the command).*
-
-### Option 2: If Installed Locally inside a Project
-Use the binary located in your project's `vendor/bin` directory. This is the recommended option as the server will automatically detect the `PROJECT_ROOT` based on its location:
-```json
-{
-  "mcpServers": {
-    "drupal-db-ops": {
-      "command": "/absolute/path/to/your-project/vendor/bin/drupal-mcp-db-ops"
-    }
-  }
-}
-```
-
-### Configuration Options
-
-| Option / Variable | Required | Description |
-|-------------------|----------|-------------|
-| `PROJECT_ROOT` / `--project-root` | Optional when installed locally or when executed from the project root; otherwise required | Absolute path to the project repository root. |
-| `DRUPAL_ROOT` / `DRUPAL_ROOT` env | No | Absolute path to the Drupal web root. Auto-detected from `web/`, `docroot/`, or project root itself if omitted. |
-
-> `DRUSH_OPTIONS_URI` is **not used** — this server does not call Drush.
-
-## How credentials are resolved
-
-1. The adapter includes `{DRUPAL_ROOT}/sites/default/settings.php` in an isolated scope.
-2. The `$databases` variable is captured.
-3. A PDO connection is created from `$databases['default']['default']`.
-4. The connection is cached for the lifetime of the request.
-
-Supported drivers: **MySQL / MariaDB** (`mysql`) and **PostgreSQL** (`pgsql`).
-
-## Drupal root auto-detection
-
-If `DRUPAL_ROOT` is not set, the adapter checks in order:
-
-1. `{PROJECT_ROOT}/web/core` → uses `web/`
-2. `{PROJECT_ROOT}/docroot/core` → uses `docroot/`
-3. Falls back to `{PROJECT_ROOT}` itself
-
-## Activation model
-
-`drupal-db-ops` is MCP #6. Enable it alongside `drupal-static` (MCP #1) when you need DB inspection without a running site or Drush. **Do not enable together with** `drupal-ops` (#4) or `drupal-config` (#2) — use those when Drush is available.
-
-## A guided walkthrough
-
-Imagine an operator who has just connected `drupal-db-ops` to their MCP client, working against a Drupal database with no Drush and no booted kernel in reach — only a direct line to the tables themselves. They want to get a feel for the site's health and configuration purely through what the database can tell them.
-
-They start by getting their bearings on the environment itself:
-
-- **`debug_environment_summary`** reports the Drupal version, maintenance mode, PHP version, and DB driver — the baseline facts before anything else makes sense.
-- **`debug_runtime_health`** then runs a composed check across several tables at once, returning an overall `OK` or `WARNING` with whatever alerts it finds — a fast way to know where to look next.
-
-Following that overall read, they walk through each subsystem it touched, one at a time:
-
-- **`debug_watchdog`** queries the log for messages filtered by severity, type, and time range, surfacing anything the site has been complaining about.
-- **`debug_queue_state`** inspects queue backlogs — how many items are waiting, how old they are, how many are claimed — revealing whether background processing is keeping up.
-- **`debug_cron_state`** reads the last cron run timestamp and lock state, showing whether scheduled tasks are actually firing.
-- **`debug_cache_state`** reports on cache bins — how full they are and what fraction of entries look stale.
-- **`debug_update_state`** reads installed module schema versions and can scan `.install` files for pending update hooks, flagging schema work that hasn't run yet.
-- **`debug_state_system`** looks up allowlisted state keys by name, prefix, or named profile — the canonical way to peek at Drupal's key-value state store directly from SQL.
-
-Wanting one more cross-cutting view before moving on, they pull everything together:
-
-- **`debug_failed_operations`** scans across watchdog, queue, and state in one pass, surfacing errors, stale queues, and cron staleness side by side.
-
-Having built a picture of runtime health, they turn to configuration — the same territory `drupal-config` covers, but reached here through raw SQL instead of a Drush bootstrap:
-
-- **`inspect_config_object`** reads a single configuration object straight from the active DB or the sync files.
-- **`diff_active_vs_sync`** compares that same object between the two, showing exactly where they disagree.
-- **`detect_config_drift`** widens the lens to every configuration object at once, listing everywhere active and sync have drifted apart.
-- **`analyze_config_impact`** takes a drifted object and reasons about the risk and blast radius of deploying a change to it.
-- **`summarize_deployment_risk`** closes the loop with a narrative summary, highlighting the highest-risk objects before anything actually ships.
-
-By the end of this walk-through, every tool in the server has played a part — runtime health and configuration state both mapped out from nothing but a direct database connection, no Drush and no Drupal boot required.
+~~~json
+{"tool":"detect_config_drift","arguments":{"prefix":"field.","limit":25}}
+~~~
 
 ## Development
 
-```bash
-# Install dependencies
-cd drupal-db-ops && composer install
-
-# Run smoke tests (mocked PDO — no live DB required)
+~~~bash
 php tests/run_smoke_tests.php
-
-# Start server manually for stdio inspection
-PROJECT_ROOT=/path/to/drupal php bin/server.php
-```
+php bin/server.php --project-root=/absolute/path/to/project
+~~~

@@ -1,131 +1,104 @@
-# Drupal Browser MCP Server (`drupal-browser`)
+# drupal-browser
 
-MCP server for browser-based page observation via Playwright. Exposes 8 stateful, session-based tools for opening pages, capturing screenshots, extracting DOM content, and inspecting layout — all without requiring Drupal to be running.
+Read-only MCP server for inspecting live web pages through Playwright. It manages a persistent Node.js sidecar and exposes stateful browser sessions for screenshots, DOM inspection, layout diagnostics, and bounded page snapshots. It does not bootstrap Drupal and does not require a Drupal project or database.
 
-Uses a persistent Node.js Playwright sidecar managed over `proc_open` pipes. The PHP MCP server starts one Node.js child process and communicates with it via NDJSON over stdin/stdout for the server's lifetime.
+## Requirements and installation
 
-## Tools
+- PHP 8.1 or newer.
+- Node.js 18 or newer on PATH.
+- Chromium installed for Playwright.
+- Composer dependencies and network access to the inspected URL.
 
-| Tool | Description |
-|------|-------------|
-| `open_page_session` | Open a browser session at a URL and return a session ID for subsequent tool calls. |
-| `capture_full_page_screenshot` | Capture a full-page screenshot (entire scrolled height) and return the saved file path. |
-| `capture_viewport_screenshot` | Capture a viewport-only screenshot and return the saved file path. |
-| `capture_region_screenshot` | Capture a screenshot of a specific region by CSS selector or x/y/width/height coordinates. |
-| `inspect_dom_excerpt` | Extract an HTML excerpt from a DOM element matched by a CSS selector. |
-| `inspect_layout` | Inspect bounding box and computed CSS styles for a list of CSS selectors. |
-| `capture_page_snapshot` | Capture a lightweight DOM snapshot: tag, id, classes, and text preview for each node. |
-| `close_page_session` | Close a browser session and release its resources. |
+Local installation:
 
-## Installation
-
-You can install this package in two ways:
-
-### Option 1: Global Installation
-To use this server globally across multiple projects:
-```bash
-composer global require drupal-mcp/browser
-
-# Navigate to the global package directory to install Playwright
-cd ~/.composer/vendor/drupal-mcp/browser
-npm install
-npx playwright install chromium
-```
-
-### Option 2: Local Installation (Development Dependency)
-To install it as a development dependency inside your specific Drupal project:
-```bash
+~~~bash
 composer require --dev drupal-mcp/browser
-
-# Navigate to the package directory to install Playwright
 cd vendor/drupal-mcp/browser
 npm install
 npx playwright install chromium
-```
+~~~
 
-## MCP Client Configuration
+Global installation:
 
-To connect this server to your MCP client (e.g., Claude Desktop, Cursor, Gemini Code Assist), add the corresponding configuration depending on your installation method:
+~~~bash
+composer global require drupal-mcp/browser
+cd ~/.composer/vendor/drupal-mcp/browser
+npm install
+npx playwright install chromium
+~~~
 
-### Option 1: If Installed Globally
-If your global composer bin directory is in your `$PATH`, you can use the global executable:
-```json
+## Configuration
+
+The only server-specific variable is ARTIFACTS_DIR. It is optional and defaults to the package artifacts directory. PROJECT_ROOT and DRUPAL_ROOT are not used.
+
+~~~json
 {
   "mcpServers": {
     "drupal-browser": {
-      "command": "drupal-mcp-browser",
+      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-browser",
       "env": {
-        "ARTIFACTS_DIR": "/path/to/screenshots"
+        "ARTIFACTS_DIR": "/absolute/path/to/project/.artifacts/browser"
       }
     }
   }
 }
-```
-*(If the global bin path is not in your `$PATH`, use `/absolute/path/to/home/.composer/vendor/bin/drupal-mcp-browser` as the command).*
+~~~
 
-### Option 2: If Installed Locally inside a Project
-Use the binary located in your project's `vendor/bin` directory. This is the recommended option to use the project-local server installation:
-```json
-{
-  "mcpServers": {
-    "drupal-browser": {
-      "command": "/absolute/path/to/your-project/vendor/bin/drupal-mcp-browser",
-      "env": {
-        "ARTIFACTS_DIR": "/path/to/screenshots"
-      }
-    }
-  }
-}
-```
+The global command is drupal-mcp-browser. Set ARTIFACTS_DIR when screenshots must be written outside the package directory.
 
-### Environment variables
+## Tools
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `ARTIFACTS_DIR` | No | Directory where screenshots are saved. Defaults to `drupal-browser/artifacts/` (or `vendor/drupal-mcp/browser/artifacts/` when installed locally). |
+All tools return the standard envelope: ok, summary, data, counts, meta, and errors. Successful calls report meta.execution as playwright.
 
-## Prerequisites
+### open_page_session
 
-- **PHP** ≥ 8.1
-- **Node.js** ≥ 18 — must be on `$PATH`
-- **Playwright** — installed via `npm install` in `drupal-browser/`, then `npx playwright install chromium`
+Opens an absolute URL and keeps the Playwright page available.
 
-## Activation model
+Input: url (string), optional wait_until (load, domcontentloaded, networkidle, or commit), width (integer), and height (integer).
 
-`drupal-browser` is always standalone (MCP #7) — orthogonal to all other servers. It does not require Drupal to be running.
+Output data contains a session_id and navigation information.
 
-## A guided walkthrough
+### capture_full_page_screenshot
 
-Imagine a curious visitor who has just connected `drupal-browser` to their MCP client and wants to see what it can actually do — not to break anything, but to discover the toolkit's reach.
+Input: session_id (string). Captures the complete scrollable page and returns the saved artifact path.
 
-They start by pointing the server at a live page:
+### capture_viewport_screenshot
 
-- **`open_page_session`** opens a browser session against the URL and hands back a session ID. This ID is the thread that ties every following step together.
+Input: session_id (string). Captures only the current viewport and returns the saved artifact path.
 
-Wanting to see the whole page at a glance, they reach for the screenshot tools one by one, learning what each is best for:
+### capture_region_screenshot
 
-- **`capture_full_page_screenshot`** scrolls through the entire page height and returns one continuous image — useful for reviewing a long article or landing page top to bottom.
-- **`capture_viewport_screenshot`** instead captures only what's visible on screen right now, mirroring exactly what a real visitor sees before scrolling.
-- **`capture_region_screenshot`** zooms in further, isolating a single element — a hero banner, a form, a navigation bar — by CSS selector or by coordinates, for a tight, focused look.
+Input: session_id, optional selector, or x, y, width, and height coordinates. A selector takes precedence over the rectangle. Returns the saved path and region metadata.
 
-Curious about what's actually inside the markup behind those pixels, they dig into the DOM itself:
+### inspect_dom_excerpt
 
-- **`inspect_dom_excerpt`** pulls the raw HTML for a chosen element, revealing the structure a screenshot alone can't show.
-- **`inspect_layout`** goes a layer deeper, reporting bounding boxes and computed CSS for a list of selectors — answering questions like "why is this element positioned there?" or "what font and spacing is actually being applied?"
-- **`capture_page_snapshot`** steps back out to a bird's-eye view: a lightweight map of tags, ids, classes, and text previews across the whole page, ideal for getting oriented before diving into any one element.
+Input: session_id, selector, optional max_chars, and optional include_outer_html. Returns innerHTML by default, or outerHTML when requested.
 
-Having explored screenshots, markup, and layout, the visitor wraps up the session cleanly:
+### inspect_layout
 
-- **`close_page_session`** releases the browser resources tied to that session ID, leaving nothing running in the background.
+Input: session_id and selectors (array of CSS selectors). Returns geometry and computed CSS for each selector.
 
-By the end of this walk-through, every tool in the server has been exercised at least once — not to hunt for defects, but to trace a natural path from "open a page" to "see it," "understand it," and "put it away," showing off the breadth of what a single Playwright-backed session can offer.
+### capture_page_snapshot
+
+Input: session_id and optional max_nodes. Returns a bounded DOM outline with tags, IDs, classes, and text previews.
+
+### close_page_session
+
+Input: session_id. Closes the page and releases its Playwright resources.
+
+## Example workflow
+
+~~~text
+open_page_session(url="https://example.com")
+capture_page_snapshot(session_id="returned-session-id", max_nodes=100)
+inspect_layout(session_id="returned-session-id", selectors=["main", "h1"])
+capture_full_page_screenshot(session_id="returned-session-id")
+close_page_session(session_id="returned-session-id")
+~~~
 
 ## Development
 
-```bash
-# Run smoke tests (no live browser required — uses mock adapter)
+~~~bash
 php tests/run_smoke_tests.php
-
-# Start server manually for stdio inspection
 php bin/server.php
-```
+~~~

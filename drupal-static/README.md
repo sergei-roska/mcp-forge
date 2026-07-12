@@ -1,122 +1,78 @@
-# Drupal Static Analyzer MCP Server (`drupal-static`)
+# drupal-static
 
-This is a Model Context Protocol (MCP) server that provides static code analysis tools for Drupal codebases. It executes statically over files on disk and does not require a database connection, bootstrapped Drupal kernel, web server, or Drush.
+Offline MCP server for static Drupal codebase analysis. It scans files without bootstrapping Drupal, connecting to a database, running Drush, or starting a web server. PHP is parsed with nikic/php-parser; YAML is read with Symfony YAML; traversal uses Symfony Finder.
 
-It uses `nikic/php-parser` for PHP AST analysis and `symfony/yaml` for routing/services configuration parsing.
+## Requirements and installation
 
-## Features
+- PHP 8.1 or newer.
+- mcp/sdk, nikic/php-parser 5.7, symfony/yaml 8.1, symfony/finder 8.1, and drupal-mcp/shared-args.
+- Read access to the Drupal project directory.
+- A root containing composer.json and web/core, docroot/core, or core.
 
-Statically analyzes and exposes the following tools:
-1. `list_custom_modules` - Scans the directory tree to list installed custom modules and their paths.
-2. `find_hook_implementations` - Locates where specific Drupal hooks (e.g., `hook_node_insert`) are implemented.
-3. `find_service_definitions` - Maps service IDs and PHP classes defined in `*.services.yml` files.
-4. `find_event_subscribers` - Identifies Symfony event subscribers configured in service files or classes.
-5. `find_plugin_classes` - Searches for classes annotated or registered as plugins (e.g. Blocks).
-6. `find_form_classes` - Maps form class names to their PHP file paths.
-7. `find_controller_handlers` - Maps route definitions inside `*.routing.yml` files to controller classes/methods.
-8. `find_preprocess_functions` - Identifies theme preprocess functions (e.g., `template_preprocess_node`).
-9. `find_drush_commands` - Scans for classes defining custom Drush commands.
-10. `trace_runtime_to_code` - Unified entry point to resolve a runtime symbol (hook, route, service, etc.) back to its static file location.
-11. `summarize_code_inventory` - Generates a narrative overview summarizing custom modules, total routes, and services discovered.
-12. `read_sync_config` - Reads active synchronization configurations (`config/sync/*.yml`) from disk.
-
-## Installation
-
-You can install this package in two ways:
-
-### Option 1: Global Installation
-To use this server globally across multiple projects:
-```bash
-composer global require drupal-mcp/static
-```
-
-### Option 2: Local Installation (Development Dependency)
-To install it as a development dependency inside your specific Drupal project:
-```bash
+~~~bash
 composer require --dev drupal-mcp/static
-```
+# or
+composer global require drupal-mcp/static
+~~~
 
-## Configuration for MCP Clients
+Root resolution accepts PROJECT_ROOT, --project-root=/path, --project-root /path, local installation-relative detection, and CWD ancestry. DRUPAL_ROOT is optional and inferred from web/core, docroot/core, or the project root.
 
-To connect this server to your MCP client (e.g., Claude Desktop, Cursor, Gemini Code Assist), add the corresponding configuration depending on your installation method:
+## MCP configuration
 
-### Option 1: If Installed Globally
-If your global composer bin directory is in your `$PATH`, you can use the global executable.
-
-Global installations are zero-config if your MCP client executes the server with its working directory set to a folder inside the target Drupal project. Otherwise, you must pass the project root path via the `PROJECT_ROOT` environment variable or `--project-root` CLI argument:
-
-```json
+~~~json
 {
   "mcpServers": {
     "drupal-static": {
-      "command": "drupal-mcp-static",
-      "args": ["--project-root=/path/to/your/drupal/project"]
+      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-static"
     }
   }
 }
-```
-*(If the global bin path is not in your `$PATH`, use `/absolute/path/to/home/.composer/vendor/bin/drupal-mcp-static` as the command).*
+~~~
 
-### Option 2: If Installed Locally inside a Project
-Use the binary located in your project's `vendor/bin` directory. This is the recommended option as the server will automatically detect the `PROJECT_ROOT` based on its location:
-```json
-{
-  "mcpServers": {
-    "drupal-static": {
-      "command": "/absolute/path/to/your-project/vendor/bin/drupal-mcp-static"
-    }
-  }
-}
-```
+For a global command started outside the project, pass args with --project-root or set PROJECT_ROOT. DRUPAL_ROOT is only needed when the detected web root is non-standard.
 
-### Configuration Options
-* **`PROJECT_ROOT` / `--project-root`** (Optional when installed locally or when executed from the project root; otherwise required): The absolute path to your project repository.
-* **`DRUPAL_ROOT` / `getenv('DRUPAL_ROOT')`** (Optional): The absolute path to the Drupal site root (e.g., where `index.php` and `core/` reside).
-  * If omitted, the server will check for `web/core` or `docroot/core` directories inside `PROJECT_ROOT` and use them as the Drupal root. If neither is found, it falls back to using `PROJECT_ROOT`.
+## Response format
 
-## A guided walkthrough
+Results contain ok, summary, data, counts, meta, and errors. meta.execution is none because all analysis happens on local files.
 
-Imagine a developer who has just cloned a Drupal codebase — no database, no bootstrapped kernel, no Drush available yet — and has connected `drupal-static` to their MCP client to make sense of it purely by reading the files on disk.
+## Tools and inputs
 
-They start by finding out what custom code even exists:
+All tools return arrays or summary records in data. Pagination and truncation are reflected in counts where the tool implements those options. Only read_sync_config uses the full SharedArgsSchema.
 
-- **`list_custom_modules`** scans the directory tree and lists every custom module along with its path — the map before the territory.
+| Tool | Inputs | Output |
+|---|---|---|
+| list_custom_modules | no arguments | Custom module names, paths, and parsed info. |
+| find_hook_implementations | hook_name; optional module and limit | Hook symbols, files, lines, and module names. hook_name omits the hook_ prefix. |
+| find_service_definitions | optional service_id and class_name | Service IDs, classes, tags, modules, and source files. |
+| find_event_subscribers | optional event_name | Subscriber classes, events, files, and modules. |
+| find_plugin_classes | optional plugin_type and plugin_id | Plugin classes, IDs, types, files, and modules. |
+| find_form_classes | required class_name | Matching form class, base class, file, and routes using it. |
+| find_controller_handlers | optional route_name and path | Routing definitions mapped to controllers or form classes. |
+| find_preprocess_functions | optional hook and theme | Preprocess function names, files, lines, and owners. |
+| find_drush_commands | optional command_name | Drush command names, provider classes, and files. |
+| trace_runtime_to_code | domain, identifier; optional secondary_identifier and limit (5) | Ranked code locations. domain is route, service, hook, preprocess, plugin, form_class, or entity_bundle. |
+| summarize_code_inventory | no arguments | Narrative inventory of custom modules, routes, and services. |
+| read_sync_config | optional config_name and pattern plus shared fields | Parsed YAML records with name, file_path, and data from config/sync/*.yml. |
 
-Picking one module, they start asking how it plugs into Drupal's various extension points:
+read_sync_config accepts limit (50), offset, sort, sort_direction (ASC or DESC), query, verbosity (minimal, normal, diagnostic, raw), summary_only, exclude_noise, and max_chars (10000). Other tools use only the inputs listed in the table and do not accept these shared fields.
 
-- **`find_hook_implementations`** locates where specific hooks, like `hook_node_insert`, are implemented across the codebase.
-- **`find_service_definitions`** maps the service IDs and PHP classes declared in `*.services.yml` files.
-- **`find_event_subscribers`** identifies Symfony event subscribers configured either in those service files or directly in classes.
-- **`find_plugin_classes`** searches for classes registered or annotated as plugins, such as blocks.
-- **`find_form_classes`** maps form class names to the PHP files that define them.
-- **`find_controller_handlers`** connects route definitions in `*.routing.yml` files to the controller classes and methods that actually handle them.
-- **`find_preprocess_functions`** locates theme preprocess functions like `template_preprocess_node`.
-- **`find_drush_commands`** scans for classes defining custom Drush commands, rounding out the picture of how this module can be operated.
+## Examples
 
-Now holding a scattered set of facts about hooks, services, routes, and forms, they want a single way to jump from a runtime concept straight to its source:
+~~~json
+{"tool":"find_hook_implementations","arguments":{"hook_name":"node_insert","module":"my_module","limit":20}}
+~~~
 
-- **`trace_runtime_to_code`** takes a runtime symbol — a hook name, a route, a service ID — and resolves it back to the exact file it lives in, unifying everything the earlier tools surfaced individually.
+~~~json
+{"tool":"read_sync_config","arguments":{"pattern":"node.type.","limit":25}}
+~~~
 
-Curious about configuration as well as code, they check what's checked into the sync directory:
+~~~json
+{"tool":"trace_runtime_to_code","arguments":{"domain":"route","identifier":"entity.node.canonical","limit":5}}
+~~~
 
-- **`read_sync_config`** reads the active synchronization configuration files straight from disk, no database required.
+## Development
 
-Finally, with the module explored piece by piece, they ask for the overview they could have started with — but now fully understand:
-
-- **`summarize_code_inventory`** produces a narrative overview of custom modules, total routes, and services discovered across the codebase.
-
-By the end of this walk-through, every tool in the server has contributed to turning an unfamiliar codebase into a well-mapped one — entirely from static analysis, with nothing running.
-
-## Development and Testing
-
-### Running Smoke Tests
-You can verify all tools against a mock Drupal fixture by running:
-```bash
+~~~bash
 php tests/run_smoke_tests.php
-```
-
-### Manual Execution / Debugging
-You can start the server in stdio transport mode from the command line:
-```bash
-PROJECT_ROOT=/path/to/your/drupal/project php bin/server.php
-```
+php bin/server.php --project-root=/absolute/path/to/project
+~~~

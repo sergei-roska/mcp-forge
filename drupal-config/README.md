@@ -1,131 +1,96 @@
-# Drupal Config Intelligence MCP Server (`drupal-config`)
+# drupal-config
 
-This is a Model Context Protocol (MCP) server that provides configuration management and intelligence tools for active and staged Drupal configurations. It runs on a live Drupal environment and interacts with active configuration database tables and staging configuration YAML files.
+Read-only MCP server for Drupal configuration intelligence. It queries active configuration through a Drupal runtime invoked by Drush and reads staged YAML from the sync directory. It inspects individual objects, dependencies, ownership, splits, recipes, drift, deployment impact, and allowlisted state values.
 
-## Features
+## Requirements and installation
 
-Exposes the following tools:
-1. `inspect_config_object` - Read configuration objects from active storage (database) or sync directory (files) with noise reduction.
-2. `diff_active_vs_sync` - Compare active configuration in the database against synchronized files.
-3. `trace_config_dependencies` - Determine direct and transitive dependencies of a configuration object.
-4. `find_config_owner` - Trace which module, theme, or installation profile provides the default schema for a configuration object.
-5. `detect_config_drift` - List all configuration objects where the active configuration differs from the synchronization files.
-6. `analyze_config_impact` - Analyze the risks and impacts of deploying changes to a specific configuration object.
-7. `inspect_config_split_state` - Query active configuration splits and determine which splits are currently enabled.
-8. `inspect_recipe_state` - Summarize applied Drupal Recipes and their configuration states.
-9. `summarize_deployment_risk` - Provide a high-level narrative summary of configuration delta risks before deployment.
-10. `debug_state_system` - Retrieve allowlisted key-value state values (mirrored from `drupal-db-ops` for availability in config context).
+- PHP 8.1 or newer.
+- Composer dependencies: mcp/sdk, symfony/process 8.1, symfony/yaml 8.1, and drupal-mcp/shared-args.
+- A Drupal project with composer.json and web/core, docroot/core, or core.
+- Drush as project vendor/bin/drush, Lando Drush, DDEV Drush, or a global command.
+- A bootstrappable Drupal site and database for active storage.
+- A sync directory when staged configuration is required.
 
-## Installation
-
-You can install this package in two ways:
-
-### Option 1: Global Installation
-To use this server globally across multiple projects:
-```bash
-composer global require drupal-mcp/config
-```
-
-### Option 2: Local Installation (Development Dependency)
-To install it as a development dependency inside your specific Drupal project:
-```bash
+~~~bash
 composer require --dev drupal-mcp/config
-```
+# or
+composer global require drupal-mcp/config
+~~~
 
-## Configuration for MCP Clients
+The resolver checks PROJECT_ROOT, then --project-root, local installation path, and CWD ancestors. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. DRUSH_OPTIONS_URI and DRUSH_URI are forwarded to Drush as --uri.
 
-To connect this server to your MCP client (e.g., Claude Desktop, Cursor, Gemini Code Assist), add the corresponding configuration depending on your installation method:
+## MCP configuration
 
-### Option 1: If Installed Globally
-If your global composer bin directory is in your `$PATH`, you can use the global executable.
+Local installation is zero-config for project-root resolution:
 
-Global installations are zero-config if your MCP client executes the server with its working directory set to a folder inside the target Drupal project. Otherwise, you must pass the project root path via the `PROJECT_ROOT` environment variable or `--project-root` CLI argument:
+~~~json
+{
+  "mcpServers": {
+    "drupal-config": {
+      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-config",
+      "env": {
+        "DRUSH_OPTIONS_URI": "https://site.example"
+      }
+    }
+  }
+}
+~~~
 
-```json
+For global installation, CWD detection works only when the client starts inside the target project. Otherwise pass the root explicitly:
+
+~~~json
 {
   "mcpServers": {
     "drupal-config": {
       "command": "drupal-mcp-config",
-      "args": ["--project-root=/path/to/your/drupal/project"],
+      "args": ["--project-root=/absolute/path/to/project"],
       "env": {
-        "DRUSH_OPTIONS_URI": "http://your-site.ddev.site"
+        "DRUSH_OPTIONS_URI": "https://site.example"
       }
     }
   }
 }
-```
-*(If the global bin path is not in your `$PATH`, use `/absolute/path/to/home/.composer/vendor/bin/drupal-mcp-config` as the command).*
+~~~
 
-### Option 2: If Installed Locally inside a Project
-Use the binary located in your project's `vendor/bin` directory. This is the recommended option as the server will automatically detect the `PROJECT_ROOT` based on its location:
-```json
-{
-  "mcpServers": {
-    "drupal-config": {
-      "command": "/absolute/path/to/your-project/vendor/bin/drupal-mcp-config",
-      "env": {
-        "DRUSH_OPTIONS_URI": "http://your-site.ddev.site"
-      }
-    }
-  }
-}
-```
+Manual startup is php bin/server.php or php bin/server.php --project-root=/absolute/path/to/project.
 
-### Configuration Options
+## Response format
 
-| Option / Variable | Required | Description |
-|-------------------|----------|-------------|
-| `PROJECT_ROOT` / `--project-root` | Optional when installed locally or when executed from the project root; otherwise required | Absolute path to the project repository root. |
-| `DRUPAL_ROOT` / `DRUPAL_ROOT` env | No | Absolute path to the Drupal web root (where `index.php` and `core/` live). Auto-detected from `web/` or `docroot/` inside `PROJECT_ROOT` if omitted. |
-| `DRUSH_OPTIONS_URI` / `DRUSH_URI` | No | Site URI — required for multisite setups or when Drush needs an explicit host to bootstrap. |
+Every tool returns ok, summary, data, counts, meta, and errors. meta.execution is drush. The tools do not write configuration.
 
-## A guided walkthrough
+## Tools
 
-Imagine a site builder who has just wired `drupal-config` into their MCP client and wants to understand, top to bottom, what's really going on inside their Drupal site's configuration before they touch anything.
+| Tool | Inputs | Output |
+|---|---|---|
+| inspect_config_object | config_name; source = active, sync, or both; include_overrides (default true) | Active raw data, runtime overrides, sync YAML, or both. |
+| trace_config_dependencies | config_name; max_depth (default 3); direction = requires, required_by, or both | Required and dependent configuration names. |
+| find_config_owner | config_name | Module/theme ownership, install path, and confidence. |
+| analyze_config_impact | config_name | Status, affected domains, risk level, dependents, and follow-up checks. |
+| inspect_config_split_state | optional split_name | Split status, folder, complete/partial lists, and counts. |
+| inspect_recipe_state | optional recipe_name | Recipe support and managed, missing, and changed counts. |
+| summarize_deployment_risk | no arguments | Drift count, high-risk items, blockers, active-split checks, and recommendations. |
+| debug_state_system | optional keys array, prefix, allowlist_profile = cron, maintenance, or update | Allowlisted Drupal State values. |
+| diff_active_vs_sync | config_name; include_patch (default false) | Status, changed keys, risk, and optional active/sync payload. |
+| detect_config_drift | optional prefix and shared pagination/filter fields | Drift items with name and operation plus counts and truncation metadata. |
 
-They start close to the ground, looking at one object at a time:
+Shared fields for detect_config_drift are limit (50), offset, sort, sort_direction (ASC or DESC), query, verbosity, summary_only, exclude_noise, and max_chars (10000).
 
-- **`inspect_config_object`** reads a single configuration object — say, a content type's field settings — straight from active storage or the sync directory, with the noise stripped away so only what matters is visible.
+## Examples
 
-Curious whether what's live on the site still matches what's checked into the sync files, they zoom out:
+~~~json
+{"config_name":"system.site","source":"both","include_overrides":true}
+~~~
 
-- **`diff_active_vs_sync`** lays the active database configuration side by side with the sync YAML, showing exactly where the two have drifted apart.
+~~~json
+{"config_name":"node.type.article","direction":"required_by","max_depth":2}
+~~~
 
-That single object doesn't exist in isolation, so they trace its connections:
+~~~json
+{"prefix":"field.","limit":100,"sort":"name","sort_direction":"ASC"}
+~~~
 
-- **`trace_config_dependencies`** walks the direct and transitive dependencies of that object, revealing everything that would need to come along if it were exported or imported.
-- **`find_config_owner`** answers a different question about the same object — which module, theme, or installation profile actually ships its default schema, tracing it back to its origin.
+## Development
 
-Wanting the bigger picture across the whole site rather than one object at a time, they broaden their view:
-
-- **`detect_config_drift`** surveys every configuration object at once, surfacing the full list where active and synchronized versions disagree.
-- **`analyze_config_impact`** takes one of those drifted objects and reasons about what deploying a change to it would actually touch — the blast radius, not just the diff.
-
-Before going further, they check two features of the site's configuration architecture that shape how everything else behaves:
-
-- **`inspect_config_split_state`** reports which configuration splits are currently active, clarifying which environment-specific overrides are in play.
-- **`inspect_recipe_state`** summarizes which Drupal Recipes have been applied and what configuration state each left behind.
-
-With all of that context gathered, they ask for the story to be told back to them in plain language:
-
-- **`summarize_deployment_risk`** weaves the drift, dependencies, impact, splits, and recipes into a single narrative summary of what a deployment right now would mean.
-
-Finally, chasing one detail that configuration alone doesn't explain, they reach one step further into runtime state:
-
-- **`debug_state_system`** looks up allowlisted key-value state entries, filling in the one piece of the picture that lives outside configuration proper.
-
-By the end of this walk-through, every tool in the server has played a part — not in hunting for what's broken, but in building, piece by piece, a complete and confident picture of a Drupal site's configuration landscape.
-
-## Development and Testing
-
-### Running Smoke Tests
-You can verify all tools against a mock Drupal fixture by running:
-```bash
+~~~bash
 php tests/run_smoke_tests.php
-```
-
-### Manual Execution / Debugging
-You can start the server in stdio transport mode from the command line:
-```bash
-PROJECT_ROOT=/path/to/your/drupal/project php bin/server.php
-```
+~~~
