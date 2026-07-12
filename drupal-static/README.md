@@ -41,15 +41,16 @@ composer require --dev drupal-mcp/static
 To connect this server to your MCP client (e.g., Claude Desktop, Cursor, Gemini Code Assist), add the corresponding configuration depending on your installation method:
 
 ### Option 1: If Installed Globally
-If your global composer bin directory is in your `$PATH`, you can use the global executable:
+If your global composer bin directory is in your `$PATH`, you can use the global executable.
+
+Global installations are zero-config if your MCP client executes the server with its working directory set to a folder inside the target Drupal project. Otherwise, you must pass the project root path via the `PROJECT_ROOT` environment variable or `--project-root` CLI argument:
+
 ```json
 {
   "mcpServers": {
     "drupal-static": {
       "command": "drupal-mcp-static",
-      "env": {
-        "PROJECT_ROOT": "/path/to/your/drupal/project"
-      }
+      "args": ["--project-root=/path/to/your/drupal/project"]
     }
   }
 }
@@ -68,9 +69,9 @@ Use the binary located in your project's `vendor/bin` directory. This is the rec
 }
 ```
 
-### Environment Variables
-* `PROJECT_ROOT` (Optional when installed locally, required when global): The absolute path to your project repository.
-* `DRUPAL_ROOT` (Optional): The absolute path to the Drupal site root (e.g., where `index.php` and `core/` reside).
+### Configuration Options
+* **`PROJECT_ROOT` / `--project-root`** (Optional when installed locally or when executed from the project root; otherwise required): The absolute path to your project repository.
+* **`DRUPAL_ROOT` / `getenv('DRUPAL_ROOT')`** (Optional): The absolute path to the Drupal site root (e.g., where `index.php` and `core/` reside).
   * If omitted, the server will check for `web/core` or `docroot/core` directories inside `PROJECT_ROOT` and use them as the Drupal root. If neither is found, it falls back to using `PROJECT_ROOT`.
 
 ## A guided walkthrough

@@ -10,13 +10,13 @@ The tools are divided into separate servers depending on their execution require
 
 | Server | Role | Target | Requires |
 |:---|:---|:---|:---|
-| **[drupal-static](file:///home/sr/Projects/Workspace/mcp-forge/drupal-static/README.md)** | Static Analysis | Codebase file scanning, PHP AST parsing, YAML routing/services discovery, staging config reading. | Files on disk only |
-| **[drupal-config](file:///home/sr/Projects/Workspace/mcp-forge/drupal-config/README.md)** | Config Intelligence | Live config inspections, drift detection between database and files, recipe/split state, deploy risks. | Live Drupal Kernel + DB |
-| **[drupal-content](file:///home/sr/Projects/Workspace/mcp-forge/drupal-content/README.md)** | Content Model | Content types, media types, fields usage, entity reference graphs, workflows, menus, permissions. | Live Drupal Kernel + DB |
-| **[drupal-ops](file:///home/sr/Projects/Workspace/mcp-forge/drupal-ops/README.md)** | Operations & Debug | Watchdog log queries, queue states, DI service container, active routes, health diagnostics, cron state. | Live Drupal Kernel + DB |
-| **[drupal-render](file:///home/sr/Projects/Workspace/mcp-forge/drupal-render/README.md)** | Rendering & Theming | Render arrays, Single Directory Components (SDC), active theme properties, template suggestions/resolution. | Live Drupal Kernel + DB |
-| **[drupal-db-ops](file:///home/sr/Projects/Workspace/mcp-forge/drupal-db-ops/README.md)** | Database-Only subset | Lightweight diagnostics (logs, queues, caches, update states) operating via direct SQL queries. | DB connection only (No Kernel) |
-| **[drupal-browser](file:///home/sr/Projects/Workspace/mcp-forge/drupal-browser/README.md)** | Browser Auditing | Opening live page sessions, capturing full-page/region screenshots, DOM and layout structural audit. | Node.js + Playwright |
+| **[drupal-static](drupal-static/README.md)** | Static Analysis | Codebase file scanning, PHP AST parsing, YAML routing/services discovery, staging config reading. | Files on disk only |
+| **[drupal-config](drupal-config/README.md)** | Config Intelligence | Live config inspections, drift detection between database and files, recipe/split state, deploy risks. | Live Drupal Kernel + DB |
+| **[drupal-content](drupal-content/README.md)** | Content Model | Content types, media types, fields usage, entity reference graphs, workflows, menus, permissions. | Live Drupal Kernel + DB |
+| **[drupal-ops](drupal-ops/README.md)** | Operations & Debug | Watchdog log queries, queue states, DI service container, active routes, health diagnostics, cron state. | Live Drupal Kernel + DB |
+| **[drupal-render](drupal-render/README.md)** | Rendering & Theming | Render arrays, Single Directory Components (SDC), active theme properties, template suggestions/resolution. | Live Drupal Kernel + DB |
+| **[drupal-db-ops](drupal-db-ops/README.md)** | Database-Only subset | Lightweight diagnostics (logs, queues, caches, update states) operating via direct SQL queries. | DB connection only (No Kernel) |
+| **[drupal-browser](drupal-browser/README.md)** | Browser Auditing | Opening live page sessions, capturing full-page/region screenshots, DOM and layout structural audit. | Node.js + Playwright |
 
 ---
 
@@ -68,13 +68,19 @@ Locally installed servers can auto-detect the project root directory. Use the ex
 ```
 
 ### 2. Configuration for Global Installation
-If the Composer global bin directory is in your system `$PATH`, configure the servers as commands:
+If the Composer global bin directory is in your system `$PATH`, configure the servers as commands. 
+
+Global installations are zero-config if your MCP client executes the server with its working directory set to a folder inside the target Drupal project (e.g. Cursor or VS Code opened at the project root). If not, you must provide the project root using the `PROJECT_ROOT` environment variable or `--project-root` CLI argument:
 
 ```json
 {
   "mcpServers": {
     "drupal-static": {
       "command": "drupal-mcp-static",
+      "args": ["--project-root=/path/to/your/drupal/project"]
+    },
+    "drupal-ops": {
+      "command": "drupal-mcp-ops",
       "env": {
         "PROJECT_ROOT": "/path/to/your/drupal/project"
       }
@@ -95,7 +101,7 @@ To contribute or run tests locally inside this workspace:
    ```bash
    composer install
    ```
-2. The package [shared-args](file:///home/sr/Projects/Workspace/mcp-forge/shared-args) is a local dependency linked in each server's `composer.json` using a path repository.
+2. The package [shared-args](shared-args) is a local dependency linked in each server's `composer.json` using a path repository.
 3. Smoke tests are provided in the `tests/` folder of each server. Run them using:
    ```bash
    php tests/run_smoke_tests.php

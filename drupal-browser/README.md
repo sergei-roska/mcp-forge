@@ -64,7 +64,7 @@ If your global composer bin directory is in your `$PATH`, you can use the global
 *(If the global bin path is not in your `$PATH`, use `/absolute/path/to/home/.composer/vendor/bin/drupal-mcp-browser` as the command).*
 
 ### Option 2: If Installed Locally inside a Project
-Use the binary located in your project's `vendor/bin` directory. This is the recommended option as the server will automatically detect the `PROJECT_ROOT` based on its location:
+Use the binary located in your project's `vendor/bin` directory. This is the recommended option to use the project-local server installation:
 ```json
 {
   "mcpServers": {

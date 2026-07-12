@@ -47,14 +47,17 @@ composer require --dev drupal-mcp/render
 To connect this server to your MCP client (e.g., Claude Desktop, Cursor, Gemini Code Assist), add the corresponding configuration depending on your installation method:
 
 ### Option 1: If Installed Globally
-If your global composer bin directory is in your `$PATH`, you can use the global executable:
+If your global composer bin directory is in your `$PATH`, you can use the global executable.
+
+Global installations are zero-config if your MCP client executes the server with its working directory set to a folder inside the target Drupal project. Otherwise, you must pass the project root path via the `PROJECT_ROOT` environment variable or `--project-root` CLI argument:
+
 ```json
 {
   "mcpServers": {
     "drupal-render": {
       "command": "drupal-mcp-render",
+      "args": ["--project-root=/path/to/your/drupal/project"],
       "env": {
-        "PROJECT_ROOT": "/path/to/your/drupal/project",
         "DRUSH_OPTIONS_URI": "http://your-site.ddev.site"
       }
     }
@@ -78,12 +81,12 @@ Use the binary located in your project's `vendor/bin` directory. This is the rec
 }
 ```
 
-## Environment variables
+### Configuration Options
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `PROJECT_ROOT` | Optional when installed locally, required when global | Absolute path to the project repository root. |
-| `DRUPAL_ROOT` | No | Absolute path to the Drupal web root (where `index.php` and `core/` live). Auto-detected from `web/` or `docroot/` inside `PROJECT_ROOT` if omitted. |
+| Option / Variable | Required | Description |
+|-------------------|----------|-------------|
+| `PROJECT_ROOT` / `--project-root` | Optional when installed locally or when executed from the project root; otherwise required | Absolute path to the project repository root. |
+| `DRUPAL_ROOT` / `DRUPAL_ROOT` env | No | Absolute path to the Drupal web root (where `index.php` and `core/` live). Auto-detected from `web/` or `docroot/` inside `PROJECT_ROOT` if omitted. |
 | `DRUSH_OPTIONS_URI` / `DRUSH_URI` | No | Site URI — required for multisite setups or when Drush needs an explicit host to bootstrap. |
 
 ## Activation model
