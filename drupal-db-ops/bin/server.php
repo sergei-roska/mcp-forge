@@ -21,11 +21,12 @@ use DrupalMcp\DbOps\Tools\AnalyzeConfigImpact;
 use DrupalMcp\DbOps\Tools\SummarizeDeploymentRisk;
 use DrupalMcp\SharedArgs\SharedArgsSchema;
 
-$projectRoot = getenv('PROJECT_ROOT');
-$drupalRoot  = getenv('DRUPAL_ROOT') ?: null;
-
-if (!$projectRoot) {
-    fwrite(STDERR, "ENV_NOT_READY: PROJECT_ROOT environment variable is required.\n");
+try {
+    $resolved = \DrupalMcp\SharedArgs\ProjectRootResolver::resolve($argv ?? null, __DIR__);
+    $projectRoot = $resolved['project_root'];
+    $drupalRoot = $resolved['drupal_root'];
+} catch (\Exception $e) {
+    fwrite(STDERR, "ENV_NOT_READY: " . $e->getMessage() . "\n");
     exit(1);
 }
 

@@ -1,6 +1,6 @@
 # Drupal MCP Forge
 
-A comprehensive suite of **7 Model Context Protocol (MCP) servers** tailored for Drupal 10/11 development, codebase analysis, debugging, and system administration. These servers allow AI agents (like Claude Desktop, Cursor, Gemini, etc.) to introspect your codebase, query live configuration, view watchdog logs, and interact with the site's rendering and content models.
+A suite of **7 Model Context Protocol (MCP) servers** for Drupal 10/11 development, codebase analysis, debugging, operations, rendering, database diagnostics, and browser auditing. Six PHP servers inspect a Drupal project or runtime; drupal-browser is a standalone Node.js/Playwright server.
 
 ---
 
@@ -10,13 +10,13 @@ The tools are divided into separate servers depending on their execution require
 
 | Server | Role | Target | Requires |
 |:---|:---|:---|:---|
-| **[drupal-static](file:///home/sr/Projects/Workspace/mcp-forge/drupal-static/README.md)** | Static Analysis | Codebase file scanning, PHP AST parsing, YAML routing/services discovery, staging config reading. | Files on disk only |
-| **[drupal-config](file:///home/sr/Projects/Workspace/mcp-forge/drupal-config/README.md)** | Config Intelligence | Live config inspections, drift detection between database and files, recipe/split state, deploy risks. | Live Drupal Kernel + DB |
-| **[drupal-content](file:///home/sr/Projects/Workspace/mcp-forge/drupal-content/README.md)** | Content Model | Content types, media types, fields usage, entity reference graphs, workflows, menus, permissions. | Live Drupal Kernel + DB |
-| **[drupal-ops](file:///home/sr/Projects/Workspace/mcp-forge/drupal-ops/README.md)** | Operations & Debug | Watchdog log queries, queue states, DI service container, active routes, health diagnostics, cron state. | Live Drupal Kernel + DB |
-| **[drupal-render](file:///home/sr/Projects/Workspace/mcp-forge/drupal-render/README.md)** | Rendering & Theming | Render arrays, Single Directory Components (SDC), active theme properties, template suggestions/resolution. | Live Drupal Kernel + DB |
-| **[drupal-db-ops](file:///home/sr/Projects/Workspace/mcp-forge/drupal-db-ops/README.md)** | Database-Only subset | Lightweight diagnostics (logs, queues, caches, update states) operating via direct SQL queries. | DB connection only (No Kernel) |
-| **[drupal-browser](file:///home/sr/Projects/Workspace/mcp-forge/drupal-browser/README.md)** | Browser Auditing | Opening live page sessions, capturing full-page/region screenshots, DOM and layout structural audit. | Node.js + Playwright |
+| **[drupal-static](drupal-static/README.md)** | Static Analysis | Codebase file scanning, PHP AST parsing, YAML routing/services discovery, staging config reading. | Files on disk only |
+| **[drupal-config](drupal-config/README.md)** | Config Intelligence | Active/sync config, dependencies, owners, splits, recipes, drift, and deployment risk. | Drupal runtime via Drush + DB/files |
+| **[drupal-content](drupal-content/README.md)** | Content Model | Entity types, bundles, fields, references, taxonomy, displays, revisions, translation, moderation, menus, permissions. | Drupal runtime via Drush + DB |
+| **[drupal-ops](drupal-ops/README.md)** | Operations & Debug | Watchdog, queues, cron, caches, updates, health, modules, services, plugins, and routes. | Drupal runtime via Drush + DB |
+| **[drupal-render](drupal-render/README.md)** | Rendering & Theming | Themes, render arrays, template suggestions, preprocess chains, libraries, blocks, and SDCs. | Drupal runtime via Drush + DB |
+| **[drupal-db-ops](drupal-db-ops/README.md)** | Database-Only subset | SQL diagnostics and config drift checks through direct PDO; no Drupal kernel or Drush. | PHP + PDO + settings.php |
+| **[drupal-browser](drupal-browser/README.md)** | Browser Auditing | Stateful Playwright sessions, screenshots, DOM excerpts, layout metrics, and page snapshots. | PHP + Node.js + Playwright |
 
 ---
 
@@ -28,12 +28,22 @@ All servers are distributed as PHP packages via [Packagist](https://packagist.or
 Install the servers as development dependencies inside your specific Drupal project repository:
 ```bash
 composer require --dev drupal-mcp/static drupal-mcp/config drupal-mcp/content drupal-mcp/ops drupal-mcp/render drupal-mcp/db-ops drupal-mcp/browser
+
+# Required for drupal-browser after Composer installation:
+cd vendor/drupal-mcp/browser
+npm install
+npx playwright install chromium
 ```
 
 ### Option 2: Global Installation
 To install the servers globally on your local machine:
 ```bash
 composer global require drupal-mcp/static drupal-mcp/config drupal-mcp/content drupal-mcp/ops drupal-mcp/render drupal-mcp/db-ops drupal-mcp/browser
+
+# Required for drupal-browser after Composer installation:
+cd ~/.composer/vendor/drupal-mcp/browser
+npm install
+npx playwright install chromium
 ```
 
 ---
@@ -62,19 +72,34 @@ Locally installed servers can auto-detect the project root directory. Use the ex
     },
     "drupal-render": {
       "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-render"
+    },
+    "drupal-db-ops": {
+      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-db-ops"
+    },
+    "drupal-browser": {
+      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-browser",
+      "env": {
+        "ARTIFACTS_DIR": "/absolute/path/to/project/.artifacts/browser"
+      }
     }
   }
 }
 ```
 
 ### 2. Configuration for Global Installation
-If the Composer global bin directory is in your system `$PATH`, configure the servers as commands:
+If the Composer global bin directory is in your system `$PATH`, configure the servers as commands. 
+
+Global installations are zero-config if your MCP client executes the server with its working directory set to a folder inside the target Drupal project (e.g. Cursor or VS Code opened at the project root). If not, you must provide the project root using the `PROJECT_ROOT` environment variable or `--project-root` CLI argument:
 
 ```json
 {
   "mcpServers": {
     "drupal-static": {
       "command": "drupal-mcp-static",
+      "args": ["--project-root=/path/to/your/drupal/project"]
+    },
+    "drupal-ops": {
+      "command": "drupal-mcp-ops",
       "env": {
         "PROJECT_ROOT": "/path/to/your/drupal/project"
       }
@@ -83,7 +108,9 @@ If the Composer global bin directory is in your system `$PATH`, configure the se
 }
 ```
 
-*For more details on server-specific configurations, prerequisites (like Node/Playwright for `drupal-browser`), and environment variables, please refer to the individual package READMEs linked above.*
+For the six PHP servers, PROJECT_ROOT is resolved from PROJECT_ROOT, --project-root, the local vendor installation path, or CWD ancestry. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. Global installations are zero-config only when the MCP client starts them inside the target project; otherwise use PROJECT_ROOT or --project-root. Drush-backed servers also accept DRUSH_OPTIONS_URI or DRUSH_URI. drupal-browser is independent of both root variables and uses ARTIFACTS_DIR for screenshots.
+
+See each package README for the exact tool inputs, outputs, runtime prerequisites, and examples.
 
 ---
 
@@ -91,12 +118,33 @@ If the Composer global bin directory is in your system `$PATH`, configure the se
 
 To contribute or run tests locally inside this workspace:
 
-1. Install all dependencies from the root directory using composer:
+1. Install dependencies for each package:
    ```bash
-   composer install
+   for dir in drupal-* shared-args; do
+     if [ -f "$dir/composer.json" ]; then
+       echo "Installing PHP dependencies for $dir..."
+       composer install -d "$dir"
+     fi
+     if [ -f "$dir/package.json" ]; then
+       echo "Installing Node dependencies for $dir..."
+       (cd "$dir" && npm install)
+     fi
+   done
    ```
-2. The package [shared-args](file:///home/sr/Projects/Workspace/mcp-forge/shared-args) is a local dependency linked in each server's `composer.json` using a path repository.
-3. Smoke tests are provided in the `tests/` folder of each server. Run them using:
+2. The package [shared-args](shared-args) is a local dependency linked in each server's `composer.json` using a path repository.
+3. Smoke tests are provided in the `tests/` folder of each server. You can run them individually from the root workspace directory:
    ```bash
-   php tests/run_smoke_tests.php
+   php drupal-static/tests/run_smoke_tests.php
+   php drupal-config/tests/Smoke/run_tests.php
+   php drupal-db-ops/tests/run_smoke_tests.php
+   php drupal-ops/tests/run_smoke_tests.php
+   php drupal-content/tests/run_smoke_tests.php
+   php drupal-render/tests/run_smoke_tests.php
+   php drupal-browser/tests/run_smoke_tests.php
+   ```
+
+   The browser smoke test uses a mock adapter and does not require Chromium. Live browser operation still requires the Node.js and Playwright setup described above.
+   Or run the unit tests for the shared component:
+   ```bash
+   php shared-args/tests/run_tests.php
    ```
