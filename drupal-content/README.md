@@ -15,7 +15,7 @@ composer require --dev drupal-mcp/content
 composer global require drupal-mcp/content
 ~~~
 
-PROJECT_ROOT, --project-root, local installation path, and CWD ancestry are checked in that order. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. DRUSH_OPTIONS_URI and DRUSH_URI are forwarded to Drush as --uri.
+The resolver detects the project root from the local installation location or CWD ancestry. For a globally installed server, Codex should start from the Drupal project or one of its child directories. Cursor can select the project with --project-root when it starts the server elsewhere. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. DRUSH_OPTIONS_URI and DRUSH_URI are forwarded to Drush as --uri.
 
 ## MCP configuration
 
@@ -32,17 +32,26 @@ PROJECT_ROOT, --project-root, local installation path, and CWD ancestry are chec
 }
 ~~~
 
-For a global binary, use the same command with args containing --project-root when the client starts outside the project:
+For Codex CLI started from the Drupal project or any of its child directories, no project path is needed:
+
+~~~json
+{
+  "mcpServers": {
+    "drupal-content": {
+      "command": "drupal-mcp-content"
+    }
+  }
+}
+~~~
+
+For Cursor, add the project root because Cursor may start the global server outside the project:
 
 ~~~json
 {
   "mcpServers": {
     "drupal-content": {
       "command": "drupal-mcp-content",
-      "args": ["--project-root=/absolute/path/to/project"],
-      "env": {
-        "DRUSH_OPTIONS_URI": "https://site.example"
-      }
+      "args": ["--project-root=/absolute/path/to/project"]
     }
   }
 }
@@ -89,5 +98,5 @@ inspect_moderation(entity_type_id="node", bundle="article")
 
 ~~~bash
 php tests/run_smoke_tests.php
-php bin/server.php --project-root=/absolute/path/to/project
+php bin/server.php
 ~~~

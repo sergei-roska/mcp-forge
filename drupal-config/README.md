@@ -17,7 +17,7 @@ composer require --dev drupal-mcp/config
 composer global require drupal-mcp/config
 ~~~
 
-The resolver checks PROJECT_ROOT, then --project-root, local installation path, and CWD ancestors. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. DRUSH_OPTIONS_URI and DRUSH_URI are forwarded to Drush as --uri.
+The resolver detects the project root from the local installation location or CWD ancestry. For a globally installed server, Codex should start from the Drupal project or one of its child directories. Cursor can select the project with --project-root when it starts the server elsewhere. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. DRUSH_OPTIONS_URI and DRUSH_URI are forwarded to Drush as --uri.
 
 ## MCP configuration
 
@@ -36,23 +36,32 @@ Local installation is zero-config for project-root resolution:
 }
 ~~~
 
-For global installation, CWD detection works only when the client starts inside the target project. Otherwise pass the root explicitly:
+For Codex CLI started from the Drupal project or any of its child directories, no project path is needed:
+
+~~~json
+{
+  "mcpServers": {
+    "drupal-config": {
+      "command": "drupal-mcp-config"
+    }
+  }
+}
+~~~
+
+For Cursor, add the project root because Cursor may start the global server outside the project:
 
 ~~~json
 {
   "mcpServers": {
     "drupal-config": {
       "command": "drupal-mcp-config",
-      "args": ["--project-root=/absolute/path/to/project"],
-      "env": {
-        "DRUSH_OPTIONS_URI": "https://site.example"
-      }
+      "args": ["--project-root=/absolute/path/to/project"]
     }
   }
 }
 ~~~
 
-Manual startup is php bin/server.php or php bin/server.php --project-root=/absolute/path/to/project.
+Manual startup from the project directory is php bin/server.php.
 
 ## Response format
 
@@ -92,5 +101,5 @@ Shared fields for detect_config_drift are limit (50), offset, sort, sort_directi
 ## Development
 
 ~~~bash
-php tests/run_smoke_tests.php
+php tests/Smoke/run_tests.php
 ~~~

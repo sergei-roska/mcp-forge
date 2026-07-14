@@ -15,7 +15,7 @@ composer require --dev drupal-mcp/ops
 composer global require drupal-mcp/ops
 ~~~
 
-Root resolution checks PROJECT_ROOT, --project-root, local installation path, and CWD ancestors. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. DRUSH_OPTIONS_URI and DRUSH_URI become Drush --uri options.
+Root resolution uses the local installation location or CWD ancestry. For a globally installed server, Codex should start from the Drupal project or one of its child directories. Cursor can select the project with --project-root when it starts the server elsewhere. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. DRUSH_OPTIONS_URI and DRUSH_URI become Drush --uri options.
 
 ## MCP configuration
 
@@ -32,7 +32,7 @@ Root resolution checks PROJECT_ROOT, --project-root, local installation path, an
 }
 ~~~
 
-For a global command started outside the project, add args with --project-root.
+For Codex, the project root is detected from the MCP process working directory. Cursor should pass --project-root when it starts the global command outside the project.
 
 ## Response format
 
@@ -84,5 +84,5 @@ Shared fields used by the registry tools where supported: limit, offset, sort, s
 
 ~~~bash
 php tests/run_smoke_tests.php
-php bin/server.php --project-root=/absolute/path/to/project
+php bin/server.php
 ~~~

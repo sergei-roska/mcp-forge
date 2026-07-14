@@ -16,7 +16,7 @@ composer require --dev drupal-mcp/db-ops
 composer global require drupal-mcp/db-ops
 ~~~
 
-The resolver checks PROJECT_ROOT, --project-root, local installation path, and CWD ancestors. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. The adapter reads DRUPAL_ROOT/sites/default/settings.php, supports nested and legacy database arrays, and applies Drupal table prefixes. The connection is lazy and opens on the first database operation.
+The resolver detects the project root from the local installation location or CWD ancestry. For a globally installed server, Codex should start from the Drupal project or one of its child directories. Cursor can select the project with --project-root when it starts the server elsewhere. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. The adapter reads DRUPAL_ROOT/sites/default/settings.php, supports nested and legacy database arrays, and applies Drupal table prefixes. The connection is lazy and opens on the first database operation.
 
 ## MCP configuration
 
@@ -24,16 +24,13 @@ The resolver checks PROJECT_ROOT, --project-root, local installation path, and C
 {
   "mcpServers": {
     "drupal-db-ops": {
-      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-db-ops",
-      "env": {
-        "DRUPAL_ROOT": "/absolute/path/to/project/web"
-      }
+      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-db-ops"
     }
   }
 }
 ~~~
 
-For a global binary started outside the project, add args with --project-root. DRUPAL_ROOT is optional when web/core or docroot/core can be detected.
+For Codex, the project root is detected from the MCP process working directory. Cursor should pass --project-root when it starts the global command outside the project. DRUPAL_ROOT is inferred when the project uses web/core, docroot/core, or core at the project root. Set DRUPAL_ROOT only when the Drupal web root uses a non-standard location.
 
 Do not enable this server together with drupal-ops or drupal-config unless duplicate database/runtime capabilities are intentional.
 
@@ -87,5 +84,5 @@ For detect_config_drift, shared fields are limit (50), offset, sort, sort_direct
 
 ~~~bash
 php tests/run_smoke_tests.php
-php bin/server.php --project-root=/absolute/path/to/project
+php bin/server.php
 ~~~

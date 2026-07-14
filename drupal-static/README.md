@@ -15,7 +15,7 @@ composer require --dev drupal-mcp/static
 composer global require drupal-mcp/static
 ~~~
 
-Root resolution accepts PROJECT_ROOT, --project-root=/path, --project-root /path, local installation-relative detection, and CWD ancestry. DRUPAL_ROOT is optional and inferred from web/core, docroot/core, or the project root.
+Root resolution uses local installation-relative detection and CWD ancestry. For a globally installed server, Codex should start from the Drupal project or one of its child directories. Cursor can select the project with --project-root when it starts the server elsewhere. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root.
 
 ## MCP configuration
 
@@ -29,7 +29,7 @@ Root resolution accepts PROJECT_ROOT, --project-root=/path, --project-root /path
 }
 ~~~
 
-For a global command started outside the project, pass args with --project-root or set PROJECT_ROOT. DRUPAL_ROOT is only needed when the detected web root is non-standard.
+For Codex, the project root is detected from the MCP process working directory. Cursor should pass --project-root when it starts the global command outside the project. DRUPAL_ROOT is only needed when the detected web root is non-standard.
 
 ## Response format
 
@@ -74,5 +74,5 @@ read_sync_config accepts limit (50), offset, sort, sort_direction (ASC or DESC),
 
 ~~~bash
 php tests/run_smoke_tests.php
-php bin/server.php --project-root=/absolute/path/to/project
+php bin/server.php
 ~~~

@@ -1,6 +1,6 @@
 # Drupal MCP Forge
 
-A suite of **7 Model Context Protocol (MCP) servers** for Drupal 10/11 development, codebase analysis, debugging, operations, rendering, database diagnostics, and browser auditing. Six PHP servers inspect a Drupal project or runtime; drupal-browser is a standalone Node.js/Playwright server.
+A suite of **7 Model Context Protocol (MCP) servers** for Drupal 10/11 development, codebase analysis, debugging, operations, rendering, database diagnostics, and browser auditing. All servers are written in PHP, with drupal-browser utilizing a persistent Node.js/Playwright sidecar to execute browser auditing tasks.
 
 ---
 
@@ -89,26 +89,35 @@ Locally installed servers can auto-detect the project root directory. Use the ex
 ### 2. Configuration for Global Installation
 If the Composer global bin directory is in your system `$PATH`, configure the servers as commands. 
 
-Global installations are zero-config if your MCP client executes the server with its working directory set to a folder inside the target Drupal project (e.g. Cursor or VS Code opened at the project root). If not, you must provide the project root using the `PROJECT_ROOT` environment variable or `--project-root` CLI argument:
+For Codex CLI, global PHP servers identify the target Drupal project from the MCP process working directory. Start Codex from the project root or any child directory; the location of the global Composer installation does not affect project detection:
+
+```json
+{
+  "mcpServers": {
+    "drupal-static": {
+      "command": "drupal-mcp-static"
+    },
+    "drupal-ops": {
+      "command": "drupal-mcp-ops"
+    }
+  }
+}
+```
+
+Cursor may start a global MCP server outside the target project. In that case, select the project explicitly with `--project-root`:
 
 ```json
 {
   "mcpServers": {
     "drupal-static": {
       "command": "drupal-mcp-static",
-      "args": ["--project-root=/path/to/your/drupal/project"]
-    },
-    "drupal-ops": {
-      "command": "drupal-mcp-ops",
-      "env": {
-        "PROJECT_ROOT": "/path/to/your/drupal/project"
-      }
+      "args": ["--project-root=/absolute/path/to/project"]
     }
   }
 }
 ```
 
-For the six PHP servers, PROJECT_ROOT is resolved from PROJECT_ROOT, --project-root, the local vendor installation path, or CWD ancestry. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. Global installations are zero-config only when the MCP client starts them inside the target project; otherwise use PROJECT_ROOT or --project-root. Drush-backed servers also accept DRUSH_OPTIONS_URI or DRUSH_URI. drupal-browser is independent of both root variables and uses ARTIFACTS_DIR for screenshots.
+For the six PHP servers, the project root is detected from the local vendor installation path or CWD ancestry. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. Drush-backed servers also accept DRUSH_OPTIONS_URI or DRUSH_URI. drupal-browser is independent of project-root detection and uses ARTIFACTS_DIR for screenshots.
 
 See each package README for the exact tool inputs, outputs, runtime prerequisites, and examples.
 
