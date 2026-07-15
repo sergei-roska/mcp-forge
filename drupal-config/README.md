@@ -17,26 +17,11 @@ composer require --dev drupal-mcp/config
 composer global require drupal-mcp/config
 ~~~
 
-The resolver detects the project root from the local installation location or CWD ancestry. For a globally installed server, Codex should start from the Drupal project or one of its child directories. Cursor can select the project with --project-root when it starts the server elsewhere. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. DRUSH_OPTIONS_URI and DRUSH_URI are forwarded to Drush as --uri. Root resolution is lazy: the server always starts, and on the first tool call the root is resolved via PROJECT_ROOT env, --project-root, the install path, CWD ancestry, and finally the MCP client's workspace roots (roots/list). The roots fallback covers IDE clients (Cursor, VS Code, and others) that spawn MCP servers from the home directory: the server asks the client for its open workspace folders and picks the one that is, contains, or lives inside a Drupal project. When no root can be detected, tools return a structured ENV_NOT_READY error instead of the server failing to launch.
+Root resolution is lazy and fully automatic. The server always starts and registers its tools immediately. The Drupal project root is resolved on the first tool call via: `PROJECT_ROOT` env, `--project-root` argument, local vendor install path, CWD ancestry, and finally the MCP client's workspace roots (`roots/list`).
+
+The `roots/list` fallback covers IDE clients (Cursor, VS Code, and others) that spawn MCP servers from the home directory instead of the project: the server asks the client for its open workspace folders and picks the one that is, contains, or lives inside a Drupal project. When no root can be detected, tools return a structured `ENV_NOT_READY` error instead of the server failing to launch. This keeps a single global configuration working seamlessly across multiple Drupal projects. `DRUPAL_ROOT` is inferred from `web/core`, `docroot/core`, or the project root.
 
 ## MCP configuration
-
-Local installation is zero-config for project-root resolution:
-
-~~~json
-{
-  "mcpServers": {
-    "drupal-config": {
-      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-config",
-      "env": {
-        "DRUSH_OPTIONS_URI": "https://site.example"
-      }
-    }
-  }
-}
-~~~
-
-For Codex CLI started from the Drupal project or any of its child directories, no project path is needed:
 
 ~~~json
 {
@@ -48,20 +33,9 @@ For Codex CLI started from the Drupal project or any of its child directories, n
 }
 ~~~
 
-For Cursor, add the project root because Cursor may start the global server outside the project:
+For local installation, you can point the command to `vendor/bin/drupal-mcp-config`. For global installation, `--project-root` is no longer required because IDE clients provide the workspace roots automatically, and terminal clients detect the root from the CWD.
 
-~~~json
-{
-  "mcpServers": {
-    "drupal-config": {
-      "command": "drupal-mcp-config",
-      "args": ["--project-root=/absolute/path/to/project"]
-    }
-  }
-}
-~~~
-
-Manual startup from the project directory is php bin/server.php.
+`DRUSH_OPTIONS_URI` and `DRUSH_URI` are forwarded to Drush as `--uri`.
 
 ## Response format
 

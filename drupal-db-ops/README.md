@@ -16,7 +16,9 @@ composer require --dev drupal-mcp/db-ops
 composer global require drupal-mcp/db-ops
 ~~~
 
-The resolver detects the project root from the local installation location or CWD ancestry. For a globally installed server, Codex should start from the Drupal project or one of its child directories. Cursor can select the project with --project-root when it starts the server elsewhere. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. The adapter reads DRUPAL_ROOT/sites/default/settings.php, supports nested and legacy database arrays, and applies Drupal table prefixes. The connection is lazy and opens on the first database operation. Root resolution is lazy: the server always starts, and on the first tool call the root is resolved via PROJECT_ROOT env, --project-root, the install path, CWD ancestry, and finally the MCP client's workspace roots (roots/list). The roots fallback covers IDE clients (Cursor, VS Code, and others) that spawn MCP servers from the home directory: the server asks the client for its open workspace folders and picks the one that is, contains, or lives inside a Drupal project. When no root can be detected, tools return a structured ENV_NOT_READY error instead of the server failing to launch.
+Root resolution is lazy and fully automatic. The server always starts and registers its tools immediately. The Drupal project root is resolved on the first tool call via: `PROJECT_ROOT` env, `--project-root` argument, local vendor install path, CWD ancestry, and finally the MCP client's workspace roots (`roots/list`).
+
+The `roots/list` fallback covers IDE clients (Cursor, VS Code, and others) that spawn MCP servers from the home directory instead of the project: the server asks the client for its open workspace folders and picks the one that is, contains, or lives inside a Drupal project. When no root can be detected, tools return a structured `ENV_NOT_READY` error instead of the server failing to launch. This keeps a single global configuration working seamlessly across multiple Drupal projects. `DRUPAL_ROOT` is inferred from `web/core`, `docroot/core`, or the project root.
 
 ## MCP configuration
 
@@ -24,15 +26,15 @@ The resolver detects the project root from the local installation location or CW
 {
   "mcpServers": {
     "drupal-db-ops": {
-      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-db-ops"
+      "command": "drupal-mcp-db-ops"
     }
   }
 }
 ~~~
 
-For Codex, the project root is detected from the MCP process working directory. Cursor should pass --project-root when it starts the global command outside the project. DRUPAL_ROOT is inferred when the project uses web/core, docroot/core, or core at the project root. Set DRUPAL_ROOT only when the Drupal web root uses a non-standard location.
+For local installation, you can point the command to `vendor/bin/drupal-mcp-db-ops`. For global installation, `--project-root` is no longer required because IDE clients provide the workspace roots automatically, and terminal clients detect the root from the CWD.
 
-Do not enable this server together with drupal-ops or drupal-config unless duplicate database/runtime capabilities are intentional.
+The adapter reads `DRUPAL_ROOT/sites/default/settings.php`, supports nested and legacy database arrays, and applies Drupal table prefixes. The database connection is lazy and opens on the first operation.
 
 ## Response format
 

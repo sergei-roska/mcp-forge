@@ -89,7 +89,8 @@ Locally installed servers can auto-detect the project root directory. Use the ex
 ### 2. Configuration for Global Installation
 If the Composer global bin directory is in your system `$PATH`, configure the servers as commands. 
 
-For Codex CLI, global PHP servers identify the target Drupal project from the MCP process working directory. Start Codex from the project root or any child directory; the location of the global Composer installation does not affect project detection:
+Because root resolution is fully lazy and automatic, you no longer need to configure `PROJECT_ROOT` or `--project-root`. 
+Terminal clients (like Codex CLI) will detect the project from the current working directory, while IDE clients (like Cursor and VS Code) will automatically provide the workspace directories via the MCP `roots/list` capability.
 
 ```json
 {
@@ -104,20 +105,7 @@ For Codex CLI, global PHP servers identify the target Drupal project from the MC
 }
 ```
 
-Cursor may start a global MCP server outside the target project. In that case, select the project explicitly with `--project-root`:
-
-```json
-{
-  "mcpServers": {
-    "drupal-static": {
-      "command": "drupal-mcp-static",
-      "args": ["--project-root=/absolute/path/to/project"]
-    }
-  }
-}
-```
-
-For the six PHP servers, root resolution is lazy and fully automatic: the server always starts, and on the first tool call the root is resolved via PROJECT_ROOT env, --project-root, the local vendor installation path, CWD ancestry, and finally the MCP client's workspace roots (roots/list) — the last covers IDE clients such as Cursor and VS Code that spawn MCP servers from the home directory. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. Drush-backed servers also accept DRUSH_OPTIONS_URI or DRUSH_URI. drupal-browser is independent of project-root detection and uses ARTIFACTS_DIR for screenshots.
+The six PHP servers resolve the root on the first tool call via: `PROJECT_ROOT` env, `--project-root`, the local vendor installation path, CWD ancestry, and finally the MCP client's workspace roots (`roots/list`). If a root cannot be detected, the tool returns a clean `ENV_NOT_READY` error instead of the server failing to start. `DRUPAL_ROOT` is inferred from `web/core`, `docroot/core`, or the project root. Drush-backed servers also accept `DRUSH_OPTIONS_URI` or `DRUSH_URI`. `drupal-browser` is independent of project-root detection and uses `ARTIFACTS_DIR` for screenshots.
 
 See each package README for the exact tool inputs, outputs, runtime prerequisites, and examples.
 

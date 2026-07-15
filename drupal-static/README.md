@@ -15,9 +15,9 @@ composer require --dev drupal-mcp/static
 composer global require drupal-mcp/static
 ~~~
 
-Root resolution uses local installation-relative detection and CWD ancestry. For a globally installed server, Codex should start from the Drupal project or one of its child directories. Cursor can select the project with --project-root when it starts the server elsewhere. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root.
+Root resolution is lazy and fully automatic. The server always starts and registers its tools immediately. The Drupal project root is resolved on the first tool call via: `PROJECT_ROOT` env, `--project-root` argument, local vendor install path, CWD ancestry, and finally the MCP client's workspace roots (`roots/list`).
 
-Root resolution is lazy: the server always starts and registers its tools, and the project root is resolved on the first tool call. The lookup order is PROJECT_ROOT env, --project-root argument, install-relative path, CWD ancestry, and finally the MCP client's workspace roots (roots/list). The last source covers IDE clients (Cursor, VS Code, and others) that spawn MCP servers from the home directory instead of the project: when the client advertises the roots capability, the server asks it for the open workspace folders and picks the one that is, contains, or lives inside a Drupal project. When no root can be detected, tools return a structured ENV_NOT_READY error explaining what was tried instead of the server failing to launch. This keeps a single global registration working across multiple Drupal projects with no per-project configuration.
+The `roots/list` fallback covers IDE clients (Cursor, VS Code, and others) that spawn MCP servers from the home directory instead of the project: the server asks the client for its open workspace folders and picks the one that is, contains, or lives inside a Drupal project. When no root can be detected, tools return a structured `ENV_NOT_READY` error instead of the server failing to launch. This keeps a single global configuration working seamlessly across multiple Drupal projects. `DRUPAL_ROOT` is inferred from `web/core`, `docroot/core`, or the project root.
 
 ## MCP configuration
 
@@ -25,13 +25,13 @@ Root resolution is lazy: the server always starts and registers its tools, and t
 {
   "mcpServers": {
     "drupal-static": {
-      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-static"
+      "command": "drupal-mcp-static"
     }
   }
 }
 ~~~
 
-For Codex, the project root is detected from the MCP process working directory. Cursor should pass --project-root when it starts the global command outside the project. DRUPAL_ROOT is only needed when the detected web root is non-standard.
+For local installation, you can point the command to `vendor/bin/drupal-mcp-static`. For global installation, `--project-root` is no longer required because IDE clients provide the workspace roots automatically, and terminal clients detect the root from the CWD.
 
 ## Response format
 
