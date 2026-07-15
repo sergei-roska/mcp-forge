@@ -6,6 +6,7 @@ use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
 use DrupalMcp\Static\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class FindFormClasses {
     private FileAdapter $adapter;
@@ -16,8 +17,11 @@ class FindFormClasses {
 
     public function execute(
         #[Schema(description: "Short class name (e.g., 'SystemMaintenanceForm') or fully qualified namespace of the Drupal form class to locate.")]
-        string $class_name
+        string $class_name,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $symbols = $this->adapter->scanSymbols();
             $results = [];

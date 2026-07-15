@@ -7,6 +7,7 @@ use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Symfony\Component\Yaml\Yaml;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only config drift detector. Compares all names in the `config` table
@@ -35,8 +36,11 @@ class DetectConfigDrift {
         ?string $verbosity = 'minimal',
         ?bool $summary_only = false,
         ?bool $exclude_noise = true,
-        ?int $max_chars = 10000
+        ?int $max_chars = 10000,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $pdo      = $this->adapter->getPdo();
             $cfgTable = $this->adapter->table('config');

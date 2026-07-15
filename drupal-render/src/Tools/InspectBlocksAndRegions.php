@@ -5,6 +5,7 @@ namespace DrupalMcp\Render\Tools;
 use DrupalMcp\Render\Adapter\DrushAdapter;
 use DrupalMcp\Render\Adapter\AdapterException;
 use DrupalMcp\Render\Support\Envelope;
+use Mcp\Server\RequestContext;
 
 class InspectBlocksAndRegions {
     private DrushAdapter $adapter;
@@ -13,7 +14,9 @@ class InspectBlocksAndRegions {
         $this->adapter = $adapter;
     }
 
-    public function execute(?string $region = null): array {
+    public function execute(?string $region = null, ?RequestContext $context = null): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $php = <<<'PHP'
 $theme = \Drupal::config('system.theme')->get('default');

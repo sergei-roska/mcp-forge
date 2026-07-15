@@ -6,6 +6,7 @@ use DrupalMcp\DbOps\Adapter\PdoAdapter;
 use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only implementation: reads the `key_value` table collection
@@ -28,8 +29,11 @@ class DebugUpdateState {
         #[Schema(description: "Scan files to detect pending database update hooks.")]
         ?bool $include_pending = false,
         #[Schema(description: "Include detection of update failures.")]
-        ?bool $include_failed = false
+        ?bool $include_failed = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $pdo     = $this->adapter->getPdo();
             $kvTable = $this->adapter->table('key_value');

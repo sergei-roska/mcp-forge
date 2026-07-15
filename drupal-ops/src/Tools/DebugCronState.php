@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class DebugCronState {
     private DrushAdapter $adapter;
@@ -16,8 +17,11 @@ class DebugCronState {
 
     public function execute(
         #[Schema(description: "Include recent cron run log entries")]
-        ?bool $include_recent_runs = false
+        ?bool $include_recent_runs = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $php = <<<'PHP'
 $last_run = \Drupal::state()->get('system.cron_last');

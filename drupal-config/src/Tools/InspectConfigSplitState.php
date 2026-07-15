@@ -5,6 +5,7 @@ namespace DrupalMcp\Config\Tools;
 use DrupalMcp\Config\Adapter\DrushAdapter;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class InspectConfigSplitState {
     private DrushAdapter $adapter;
@@ -15,8 +16,11 @@ class InspectConfigSplitState {
 
     public function execute(
         #[Schema(description: "Name of a specific split to inspect. If omitted, returns all splits.")]
-        ?string $split_name = null
+        ?string $split_name = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $php = <<<PHP
 if (!\\Drupal::moduleHandler()->moduleExists('config_split')) return [];

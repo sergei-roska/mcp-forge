@@ -7,6 +7,7 @@ use DrupalMcp\Config\Adapter\AdapterException;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Symfony\Component\Yaml\Yaml;
+use Mcp\Server\RequestContext;
 
 class TraceConfigDependencies {
     private DrushAdapter $adapter;
@@ -21,8 +22,11 @@ class TraceConfigDependencies {
         #[Schema(description: "Maximum depth for traversing transitive dependencies.")]
         int $max_depth = 3,
         #[Schema(description: "Direction of trace: 'requires', 'required_by', or 'both'.")]
-        string $direction = 'both'
+        string $direction = 'both',
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $php = <<<PHP
 \$name = \$params['config_name'];

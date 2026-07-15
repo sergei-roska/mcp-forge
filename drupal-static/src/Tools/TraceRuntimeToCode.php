@@ -6,6 +6,7 @@ use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
 use DrupalMcp\Static\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class TraceRuntimeToCode {
     private FileAdapter $adapter;
@@ -22,8 +23,11 @@ class TraceRuntimeToCode {
         #[Schema(description: "Optional secondary context filter (e.g., the theme name when tracing 'preprocess' hook, or plugin type when tracing 'plugin').")]
         ?string $secondary_identifier = null,
         #[Schema(description: "Maximum number of ranked code locations to return.")]
-        int $limit = 5
+        int $limit = 5,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $candidates = [];
             

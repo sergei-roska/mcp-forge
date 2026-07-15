@@ -6,6 +6,7 @@ use DrupalMcp\DbOps\Adapter\PdoAdapter;
 use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only config impact analyzer. Uses DiffActiveVsSync to determine what
@@ -21,8 +22,11 @@ class AnalyzeConfigImpact {
 
     public function execute(
         #[Schema(description: "Name of the config object to analyze.")]
-        string $config_name
+        string $config_name,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $diffTool = new DiffActiveVsSync($this->adapter);
             $diffRes  = $diffTool->execute($config_name);

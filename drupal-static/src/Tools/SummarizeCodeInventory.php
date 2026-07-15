@@ -5,6 +5,7 @@ namespace DrupalMcp\Static\Tools;
 use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
 use DrupalMcp\Static\Support\Envelope;
+use Mcp\Server\RequestContext;
 
 class SummarizeCodeInventory {
     private FileAdapter $adapter;
@@ -13,7 +14,9 @@ class SummarizeCodeInventory {
         $this->adapter = $adapter;
     }
 
-    public function execute(): array {
+    public function execute(?RequestContext $context = null): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $listCustom = new ListCustomModules($this->adapter);
             $findServices = new FindServiceDefinitions($this->adapter);

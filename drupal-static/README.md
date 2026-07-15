@@ -17,6 +17,8 @@ composer global require drupal-mcp/static
 
 Root resolution uses local installation-relative detection and CWD ancestry. For a globally installed server, Codex should start from the Drupal project or one of its child directories. Cursor can select the project with --project-root when it starts the server elsewhere. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root.
 
+Root resolution is lazy: the server always starts and registers its tools, and the project root is resolved on the first tool call. The lookup order is PROJECT_ROOT env, --project-root argument, install-relative path, CWD ancestry, and finally the MCP client's workspace roots (roots/list). The last source covers IDE clients (Cursor, VS Code, and others) that spawn MCP servers from the home directory instead of the project: when the client advertises the roots capability, the server asks it for the open workspace folders and picks the one that is, contains, or lives inside a Drupal project. When no root can be detected, tools return a structured ENV_NOT_READY error explaining what was tried instead of the server failing to launch. This keeps a single global registration working across multiple Drupal projects with no per-project configuration.
+
 ## MCP configuration
 
 ~~~json

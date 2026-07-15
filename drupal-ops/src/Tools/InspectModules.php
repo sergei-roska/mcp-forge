@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class InspectModules {
     private DrushAdapter $adapter;
@@ -24,8 +25,11 @@ class InspectModules {
         ?bool $exclude_noise = false,
         ?int $max_chars = null,
         ?string $sort = null,
-        ?string $sort_direction = null
+        ?string $sort_direction = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = [];
             if ($limit !== null) $params['limit'] = $limit;

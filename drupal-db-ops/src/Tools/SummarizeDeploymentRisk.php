@@ -5,6 +5,7 @@ namespace DrupalMcp\DbOps\Tools;
 use DrupalMcp\DbOps\Adapter\PdoAdapter;
 use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only deployment risk summarizer. Aggregates drift detection results
@@ -18,7 +19,9 @@ class SummarizeDeploymentRisk {
         $this->adapter = $adapter;
     }
 
-    public function execute(): array {
+    public function execute(?RequestContext $context = null): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $driftTool = new DetectConfigDrift($this->adapter);
             $driftRes  = $driftTool->execute(null, 200);

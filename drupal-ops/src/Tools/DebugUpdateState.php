@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class DebugUpdateState {
     private DrushAdapter $adapter;
@@ -18,8 +19,11 @@ class DebugUpdateState {
         #[Schema(description: "Include details of pending update hooks")]
         ?bool $include_pending = false,
         #[Schema(description: "Include details of failed update hooks")]
-        ?bool $include_failed = false
+        ?bool $include_failed = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = [];
             if ($include_pending !== null) $params['include_pending'] = $include_pending;

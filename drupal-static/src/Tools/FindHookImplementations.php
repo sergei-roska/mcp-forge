@@ -6,6 +6,7 @@ use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
 use DrupalMcp\Static\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class FindHookImplementations {
     private FileAdapter $adapter;
@@ -20,8 +21,11 @@ class FindHookImplementations {
         #[Schema(description: "Optional machine name of a specific module to limit the search (e.g., 'system').")]
         ?string $module = null,
         #[Schema(description: "Optional limit for the number of matching hook implementations returned.")]
-        ?int $limit = null
+        ?int $limit = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $symbols = $this->adapter->scanSymbols();
             $suffix = '_' . $hook_name;

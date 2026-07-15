@@ -5,6 +5,7 @@ namespace DrupalMcp\Render\Tools;
 use DrupalMcp\Render\Adapter\DrushAdapter;
 use DrupalMcp\Render\Adapter\AdapterException;
 use DrupalMcp\Render\Support\Envelope;
+use Mcp\Server\RequestContext;
 
 class InspectLibraryAttachments {
     private DrushAdapter $adapter;
@@ -13,7 +14,9 @@ class InspectLibraryAttachments {
         $this->adapter = $adapter;
     }
 
-    public function execute(string $target_type = '', string $target_id = ''): array {
+    public function execute(string $target_type = '', string $target_id = '', ?RequestContext $context = null): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $php = <<<'PHP'
 $type = $params['target_type'] ?? '';

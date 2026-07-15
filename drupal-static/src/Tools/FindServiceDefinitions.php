@@ -6,6 +6,7 @@ use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
 use DrupalMcp\Static\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class FindServiceDefinitions {
     private FileAdapter $adapter;
@@ -18,8 +19,11 @@ class FindServiceDefinitions {
         #[Schema(description: "Optional exact service ID (e.g. 'database', 'current_user') to look up.")]
         ?string $service_id = null,
         #[Schema(description: "Optional case-insensitive class name substring (e.g. 'Connection', 'AccessCheck') to filter services by class.")]
-        ?string $class_name = null
+        ?string $class_name = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $files = $this->adapter->findFiles('/', '*.services.yml');
             

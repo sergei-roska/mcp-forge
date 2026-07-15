@@ -6,6 +6,7 @@ use DrupalMcp\DbOps\Adapter\PdoAdapter;
 use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only implementation: reads cron state from `key_value` (collection=state)
@@ -23,8 +24,11 @@ class DebugCronState {
 
     public function execute(
         #[Schema(description: "Include watchdog logs for recent cron runs.")]
-        ?bool $include_recent_runs = false
+        ?bool $include_recent_runs = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $pdo      = $this->adapter->getPdo();
             $kvTable  = $this->adapter->table('key_value');

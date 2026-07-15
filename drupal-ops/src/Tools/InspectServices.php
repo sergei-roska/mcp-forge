@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class InspectServices {
     private DrushAdapter $adapter;
@@ -20,8 +21,11 @@ class InspectServices {
         #[Schema(description: "Offset for pagination")]
         ?int $offset = null,
         #[Schema(description: "Filter services by ID substring or retrieve exact service by full ID")]
-        ?string $query = null
+        ?string $query = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = [];
             if ($limit !== null) $params['limit'] = $limit;

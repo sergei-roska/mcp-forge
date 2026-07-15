@@ -6,6 +6,7 @@ use DrupalMcp\Content\Adapter\DrushAdapter;
 use DrupalMcp\Content\Adapter\AdapterException;
 use DrupalMcp\Content\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class InspectEntityTypes {
     private DrushAdapter $adapter;
@@ -24,8 +25,11 @@ class InspectEntityTypes {
         ?string $verbosity = 'minimal',
         ?bool $summary_only = false,
         ?bool $exclude_noise = true,
-        ?int $max_chars = 10000
+        ?int $max_chars = 10000,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $escapedQuery = $query ? addslashes($query) : '';
             $offsetVal = $offset ?: 0;

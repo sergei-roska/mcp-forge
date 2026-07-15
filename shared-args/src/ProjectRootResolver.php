@@ -91,30 +91,35 @@ class ProjectRootResolver {
             throw new \Exception("PROJECT_ROOT could not be resolved.");
         }
 
-        // Resolve DRUPAL_ROOT
-        $resolvedDrupalRoot = null;
+        return [
+            'project_root' => $resolvedProjectRoot,
+            'drupal_root' => self::resolveDrupalRoot($resolvedProjectRoot),
+        ];
+    }
+
+    /**
+     * Resolves the Drupal root for a given project root: explicit DRUPAL_ROOT
+     * env override, otherwise web/core, docroot/core, or the project root itself.
+     *
+     * @throws \Exception If an explicit DRUPAL_ROOT is invalid.
+     */
+    public static function resolveDrupalRoot(string $projectRoot): string {
         $drupalRootEnv = getenv('DRUPAL_ROOT');
         if ($drupalRootEnv !== false && $drupalRootEnv !== '') {
             $realDrupal = realpath($drupalRootEnv);
             if ($realDrupal === false || !is_dir($realDrupal)) {
                 throw new \Exception("Explicit DRUPAL_ROOT does not point to a valid directory: " . $drupalRootEnv);
             }
-            $resolvedDrupalRoot = $realDrupal;
-        } else {
-            // Auto-detection
-            if (is_dir($resolvedProjectRoot . '/web/core')) {
-                $resolvedDrupalRoot = realpath($resolvedProjectRoot . '/web');
-            } elseif (is_dir($resolvedProjectRoot . '/docroot/core')) {
-                $resolvedDrupalRoot = realpath($resolvedProjectRoot . '/docroot');
-            } else {
-                $resolvedDrupalRoot = $resolvedProjectRoot;
-            }
+            return $realDrupal;
         }
 
-        return [
-            'project_root' => $resolvedProjectRoot,
-            'drupal_root' => $resolvedDrupalRoot,
-        ];
+        if (is_dir($projectRoot . '/web/core')) {
+            return realpath($projectRoot . '/web');
+        }
+        if (is_dir($projectRoot . '/docroot/core')) {
+            return realpath($projectRoot . '/docroot');
+        }
+        return $projectRoot;
     }
 
     /**

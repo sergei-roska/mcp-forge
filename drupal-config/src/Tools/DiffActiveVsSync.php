@@ -6,6 +6,7 @@ use DrupalMcp\Config\Adapter\DrushAdapter;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Symfony\Component\Yaml\Yaml;
+use Mcp\Server\RequestContext;
 
 class DiffActiveVsSync {
     private DrushAdapter $adapter;
@@ -18,8 +19,11 @@ class DiffActiveVsSync {
         #[Schema(description: "Name of the configuration object to compare.")]
         string $config_name,
         #[Schema(description: "Set to true to return the raw content difference (JSON representation of active and sync data).")]
-        bool $include_patch = false
+        bool $include_patch = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             // Read active config
             $activeData = null;

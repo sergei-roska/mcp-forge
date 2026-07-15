@@ -6,6 +6,7 @@ use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
 use DrupalMcp\Static\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class ListCustomModules {
     private FileAdapter $adapter;
@@ -16,8 +17,11 @@ class ListCustomModules {
 
     public function execute(
         #[Schema(description: "Optional substring to filter custom modules by machine name or human name. Case-insensitive.")]
-        ?string $query = null
+        ?string $query = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $files = $this->adapter->findFiles('/modules/custom', '*.info.yml');
             

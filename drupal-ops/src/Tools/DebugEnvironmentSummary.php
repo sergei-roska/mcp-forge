@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class DebugEnvironmentSummary {
     private DrushAdapter $adapter;
@@ -16,8 +17,11 @@ class DebugEnvironmentSummary {
 
     public function execute(
         #[Schema(description: "Include PHP version, DB driver, and cache backend info")]
-        ?bool $include_runtime_versions = false
+        ?bool $include_runtime_versions = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = [];
             if ($include_runtime_versions !== null) $params['include_runtime_versions'] = $include_runtime_versions;

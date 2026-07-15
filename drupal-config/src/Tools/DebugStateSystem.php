@@ -5,6 +5,7 @@ namespace DrupalMcp\Config\Tools;
 use DrupalMcp\Config\Adapter\DrushAdapter;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * mirrored from drupal-db-ops for availability in config context; canonical SQL impl lives in drupal-db-ops.
@@ -22,8 +23,11 @@ class DebugStateSystem {
         #[Schema(description: "Retrieve keys starting with this prefix (must match allowed patterns).")]
         ?string $prefix = null,
         #[Schema(description: "Retrieve keys grouped by profile: 'cron', 'maintenance', or 'update'.")]
-        ?string $allowlist_profile = null
+        ?string $allowlist_profile = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $allowlist = [
                 'system.cron_last',

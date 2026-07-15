@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class DebugRuntimeHealth {
     private DrushAdapter $adapter;
@@ -18,8 +19,11 @@ class DebugRuntimeHealth {
         #[Schema(description: "Include domain-level breakdown (env, updates, cron)")]
         ?bool $include_domains = false,
         #[Schema(description: "Include actionable recommendations for any alerts")]
-        ?bool $include_recommendations = false
+        ?bool $include_recommendations = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = [];
             if ($include_domains !== null) $params['include_domains'] = $include_domains;

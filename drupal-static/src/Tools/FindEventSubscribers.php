@@ -6,6 +6,7 @@ use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
 use DrupalMcp\Static\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class FindEventSubscribers {
     private FileAdapter $adapter;
@@ -16,8 +17,11 @@ class FindEventSubscribers {
 
     public function execute(
         #[Schema(description: "Optional case-insensitive substring of a Symfony event name (e.g. 'kernel.request', 'config.save') to filter subscribers.")]
-        ?string $event_name = null
+        ?string $event_name = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $symbols = $this->adapter->scanSymbols();
             $results = [];

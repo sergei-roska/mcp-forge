@@ -6,6 +6,7 @@ use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
 use DrupalMcp\Static\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class FindDrushCommands {
     private FileAdapter $adapter;
@@ -16,8 +17,11 @@ class FindDrushCommands {
 
     public function execute(
         #[Schema(description: "Optional case-insensitive substring of a Drush command name or alias (e.g. 'cron', 'cr', 'cim') to locate.")]
-        ?string $command_name = null
+        ?string $command_name = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $symbols = $this->adapter->scanSymbols();
             $results = [];

@@ -5,6 +5,7 @@ namespace DrupalMcp\Config\Tools;
 use DrupalMcp\Config\Adapter\DrushAdapter;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class DetectConfigDrift {
     private DrushAdapter $adapter;
@@ -25,8 +26,11 @@ class DetectConfigDrift {
         ?string $verbosity = 'minimal',
         ?bool $summary_only = false,
         ?bool $exclude_noise = true,
-        ?int $max_chars = 10000
+        ?int $max_chars = 10000,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $php = <<<PHP
 \$prefix = \$params['prefix'] ?? '';

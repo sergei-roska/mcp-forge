@@ -6,6 +6,7 @@ use DrupalMcp\DbOps\Adapter\PdoAdapter;
 use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only implementation: checks existence of cache_* tables via
@@ -25,8 +26,11 @@ class DebugCacheState {
         #[Schema(description: "Include estimated entry counts and stale record metrics.")]
         ?bool $include_size_estimate = false,
         #[Schema(description: "Include sample stale cache keys (CIDs).")]
-        ?bool $include_stale_samples = false
+        ?bool $include_stale_samples = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $pdo     = $this->adapter->getPdo();
             $prefix  = $this->adapter->getDbInfo()['prefix'] ?? '';

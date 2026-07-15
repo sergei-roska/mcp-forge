@@ -7,6 +7,7 @@ use DrupalMcp\Config\Adapter\AdapterException;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Symfony\Component\Yaml\Yaml;
+use Mcp\Server\RequestContext;
 
 class InspectConfigObject {
     private DrushAdapter $adapter;
@@ -21,8 +22,11 @@ class InspectConfigObject {
         #[Schema(description: "Storage source to read from: 'active', 'sync', or 'both'.")]
         string $source = 'active',
         #[Schema(description: "Set to true to include runtime overrides from settings.php (active storage only).")]
-        bool $include_overrides = true
+        bool $include_overrides = true,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $results = ['config_name' => $config_name];
             $warning = null;

@@ -4,38 +4,21 @@ namespace DrupalMcp\Content\Adapter;
 
 use Symfony\Component\Process\Process;
 use Symfony\Component\Process\Exception\ProcessFailedException;
+use DrupalMcp\SharedArgs\LazyProjectRoots;
 
 class DrushAdapter {
-    private string $projectRoot;
-    private string $drupalRoot;
+    use LazyProjectRoots;
+
     private ?string $environment = null;
 
-    public function __construct(string $projectRoot, ?string $drupalRoot = null) {
-        if (!is_dir($projectRoot)) {
-            throw new AdapterException("PROJECT_ROOT does not exist: $projectRoot");
-        }
-        $this->projectRoot = realpath($projectRoot);
-
-        if ($drupalRoot) {
-            $this->drupalRoot = realpath($drupalRoot);
-        } else {
-            if (is_dir($this->projectRoot . '/web/core')) {
-                $this->drupalRoot = $this->projectRoot . '/web';
-            } elseif (is_dir($this->projectRoot . '/docroot/core')) {
-                $this->drupalRoot = $this->projectRoot . '/docroot';
-            } else {
-                $this->drupalRoot = $this->projectRoot;
-            }
-        }
+    public function __construct(?string $projectRoot = null, ?string $drupalRoot = null, ?array $argv = null, ?string $entryPoint = null) {
+        $this->initLazyRoots($projectRoot, $drupalRoot, $argv, $entryPoint);
     }
 
-    public function getProjectRoot(): string {
-        return $this->projectRoot;
+    private function rootResolutionException(string $message): \Exception {
+        return new AdapterException($message);
     }
 
-    public function getDrupalRoot(): string {
-        return $this->drupalRoot;
-    }
 
     private function detectEnvironment(): string {
         if ($this->environment !== null) {
@@ -80,6 +63,7 @@ class DrushAdapter {
      * Evaluate dynamic PHP in Drupal runtime and return decoded JSON array.
      */
     public function evaluate(string $phpCode): array {
+        $this->ensureResolved();
         $env = $this->detectEnvironment();
         $base64Payload = base64_encode($phpCode);
 

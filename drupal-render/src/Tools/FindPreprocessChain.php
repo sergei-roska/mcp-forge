@@ -5,6 +5,7 @@ namespace DrupalMcp\Render\Tools;
 use DrupalMcp\Render\Adapter\DrushAdapter;
 use DrupalMcp\Render\Adapter\AdapterException;
 use DrupalMcp\Render\Support\Envelope;
+use Mcp\Server\RequestContext;
 
 class FindPreprocessChain {
     private DrushAdapter $adapter;
@@ -13,7 +14,9 @@ class FindPreprocessChain {
         $this->adapter = $adapter;
     }
 
-    public function execute(string $theme_hook = ''): array {
+    public function execute(string $theme_hook = '', ?RequestContext $context = null): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $php = <<<'PHP'
 $theme_hook = $params['theme_hook'];

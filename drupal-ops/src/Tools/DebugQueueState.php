@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class DebugQueueState {
     private DrushAdapter $adapter;
@@ -20,8 +21,11 @@ class DebugQueueState {
         #[Schema(description: "Include count of currently claimed (in-progress) items")]
         ?bool $include_claimed = false,
         #[Schema(description: "Include samples of failed/stale items")]
-        ?bool $include_failed_samples = false
+        ?bool $include_failed_samples = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = [];
             if ($queue_name !== null) $params['queue_name'] = $queue_name;

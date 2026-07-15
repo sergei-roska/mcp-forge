@@ -7,6 +7,7 @@ use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Symfony\Component\Yaml\Yaml;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only config object inspector. Reads from the `config` table (active
@@ -25,8 +26,11 @@ class InspectConfigObject {
         #[Schema(description: "Name of the config object (e.g., system.site).")]
         string $config_name,
         #[Schema(description: "Source storage: active (DB), sync (files), or both.")]
-        string $source = 'active'
+        string $source = 'active',
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $results = ['config_name' => $config_name];
 

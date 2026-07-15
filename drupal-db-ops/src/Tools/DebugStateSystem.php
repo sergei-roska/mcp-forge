@@ -6,6 +6,7 @@ use DrupalMcp\DbOps\Adapter\PdoAdapter;
 use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only canonical implementation: reads the `key_value` table
@@ -48,8 +49,11 @@ class DebugStateSystem {
         #[Schema(description: "Filter state keys by prefix.")]
         ?string $prefix = null,
         #[Schema(description: "Filter by key profile: cron, maintenance, or update.")]
-        ?string $allowlist_profile = null
+        ?string $allowlist_profile = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $pdo     = $this->adapter->getPdo();
             $kvTable = $this->adapter->table('key_value');

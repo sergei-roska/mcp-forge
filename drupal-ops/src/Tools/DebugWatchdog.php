@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class DebugWatchdog {
     private DrushAdapter $adapter;
@@ -32,8 +33,11 @@ class DebugWatchdog {
         #[Schema(description: "Filter by user ID")]
         ?int $uid = null,
         #[Schema(description: "Maximum number of entries to return")]
-        ?int $limit = 50
+        ?int $limit = 50,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = [];
             if ($wid !== null) $params['wid'] = $wid;

@@ -6,6 +6,7 @@ use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
 use DrupalMcp\Static\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class ReadSyncConfig {
     private FileAdapter $adapter;
@@ -28,8 +29,11 @@ class ReadSyncConfig {
         ?string $verbosity = 'minimal',
         ?bool $summary_only = false,
         ?bool $exclude_noise = true,
-        ?int $max_chars = 10000
+        ?int $max_chars = 10000,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $files = $this->findSyncFiles();
             $results = [];

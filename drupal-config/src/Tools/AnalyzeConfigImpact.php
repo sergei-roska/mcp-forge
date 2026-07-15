@@ -5,6 +5,7 @@ namespace DrupalMcp\Config\Tools;
 use DrupalMcp\Config\Adapter\DrushAdapter;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class AnalyzeConfigImpact {
     private DrushAdapter $adapter;
@@ -15,8 +16,11 @@ class AnalyzeConfigImpact {
 
     public function execute(
         #[Schema(description: "Name of the configuration object to analyze.")]
-        string $config_name
+        string $config_name,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $diffTool = new DiffActiveVsSync($this->adapter);
             $diffRes = $diffTool->execute($config_name);

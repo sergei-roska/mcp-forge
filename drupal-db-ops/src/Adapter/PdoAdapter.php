@@ -2,6 +2,8 @@
 
 namespace DrupalMcp\DbOps\Adapter;
 
+use DrupalMcp\SharedArgs\LazyProjectRoots;
+
 /**
  * Direct PDO adapter for Drupal databases.
  *
@@ -12,46 +14,25 @@ namespace DrupalMcp\DbOps\Adapter;
  * this adapter or the tools that use it.
  */
 class PdoAdapter {
-    private string $projectRoot;
-    private string $drupalRoot;
+    use LazyProjectRoots;
+
     private ?\PDO $pdo = null;
     private array $dbInfo = [];
 
-    public function __construct(string $projectRoot, ?string $drupalRoot = null) {
-        if (!is_dir($projectRoot)) {
-            throw new AdapterException("PROJECT_ROOT does not exist: $projectRoot");
-        }
-        $this->projectRoot = realpath($projectRoot);
-
-        if ($drupalRoot) {
-            if (!is_dir($drupalRoot)) {
-                throw new AdapterException("DRUPAL_ROOT does not exist: $drupalRoot");
-            }
-            $this->drupalRoot = realpath($drupalRoot);
-        } else {
-            // Auto-detect: web/ → docroot/ → project root itself
-            if (is_dir($this->projectRoot . '/web/core')) {
-                $this->drupalRoot = $this->projectRoot . '/web';
-            } elseif (is_dir($this->projectRoot . '/docroot/core')) {
-                $this->drupalRoot = $this->projectRoot . '/docroot';
-            } else {
-                $this->drupalRoot = $this->projectRoot;
-            }
-        }
+    public function __construct(?string $projectRoot = null, ?string $drupalRoot = null, ?array $argv = null, ?string $entryPoint = null) {
+        $this->initLazyRoots($projectRoot, $drupalRoot, $argv, $entryPoint);
     }
 
-    public function getProjectRoot(): string {
-        return $this->projectRoot;
+    private function rootResolutionException(string $message): \Exception {
+        return new AdapterException($message);
     }
 
-    public function getDrupalRoot(): string {
-        return $this->drupalRoot;
-    }
 
     /**
      * Return a connected PDO instance (lazy, cached).
      */
     public function getPdo(): \PDO {
+        $this->ensureResolved();
         if ($this->pdo !== null) {
             return $this->pdo;
         }
@@ -65,6 +46,7 @@ class PdoAdapter {
      * Return raw DB info array (driver, host, dbname, etc.) for diagnostics.
      */
     public function getDbInfo(): array {
+        $this->ensureResolved();
         if (empty($this->dbInfo)) {
             $this->dbInfo = $this->readCredentials();
         }
@@ -169,6 +151,7 @@ class PdoAdapter {
      * Locate the config/sync directory relative to project or Drupal root.
      */
     public function findSyncDir(): ?string {
+        $this->ensureResolved();
         $locations = [
             'config/sync',
             '../config/sync',

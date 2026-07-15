@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class SearchRuntimeObjects {
     private DrushAdapter $adapter;
@@ -16,8 +17,11 @@ class SearchRuntimeObjects {
 
     public function execute(
         #[Schema(description: "Search term to match across entity types, modules, and routes. Leave empty to return a broad sample from all registries.")]
-        string $query = ''
+        string $query = '',
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = ['query' => $query];
 

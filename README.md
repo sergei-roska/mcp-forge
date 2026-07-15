@@ -117,7 +117,7 @@ Cursor may start a global MCP server outside the target project. In that case, s
 }
 ```
 
-For the six PHP servers, the project root is detected from the local vendor installation path or CWD ancestry. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. Drush-backed servers also accept DRUSH_OPTIONS_URI or DRUSH_URI. drupal-browser is independent of project-root detection and uses ARTIFACTS_DIR for screenshots.
+For the six PHP servers, root resolution is lazy and fully automatic: the server always starts, and on the first tool call the root is resolved via PROJECT_ROOT env, --project-root, the local vendor installation path, CWD ancestry, and finally the MCP client's workspace roots (roots/list) — the last covers IDE clients such as Cursor and VS Code that spawn MCP servers from the home directory. DRUPAL_ROOT is inferred from web/core, docroot/core, or the project root. Drush-backed servers also accept DRUSH_OPTIONS_URI or DRUSH_URI. drupal-browser is independent of project-root detection and uses ARTIFACTS_DIR for screenshots.
 
 See each package README for the exact tool inputs, outputs, runtime prerequisites, and examples.
 

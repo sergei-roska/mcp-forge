@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class DebugCacheState {
     private DrushAdapter $adapter;
@@ -20,8 +21,11 @@ class DebugCacheState {
         #[Schema(description: "Include entry count and stale count estimates (more expensive)")]
         ?bool $include_size_estimate = false,
         #[Schema(description: "Include samples of stale/invalidated entries")]
-        ?bool $include_stale_samples = false
+        ?bool $include_stale_samples = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = [];
             if ($bin !== null) $params['bin'] = $bin;

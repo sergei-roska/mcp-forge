@@ -6,6 +6,7 @@ use DrupalMcp\Content\Adapter\DrushAdapter;
 use DrupalMcp\Content\Adapter\AdapterException;
 use DrupalMcp\Content\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class InspectReferenceGraph {
     private DrushAdapter $adapter;
@@ -18,8 +19,11 @@ class InspectReferenceGraph {
         #[Schema(description: "Entity type machine name (e.g. node, media).")]
         string $entity_type_id,
         #[Schema(description: "Bundle machine name; omit to scan all bundles.")]
-        ?string $bundle = null
+        ?string $bundle = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $escapedEntityType = addslashes($entity_type_id);
             $escapedBundle = $bundle ? addslashes($bundle) : '';

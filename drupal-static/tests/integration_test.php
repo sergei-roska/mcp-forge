@@ -11,7 +11,7 @@ $descriptors = [
 
 $env = array_merge(getenv(), [
     'PROJECT_ROOT' => getenv('PROJECT_ROOT') ?: (dirname(__DIR__) . '/tests/fixtures/drupal'),
-    'DRUPAL_ROOT' => getenv('DRUPAL_ROOT') ?: (dirname(__DIR__) . '/tests/fixtures/drupal/web'),
+    'DRUPAL_ROOT' => getenv('DRUPAL_ROOT') ?: (dirname(__DIR__) . '/tests/fixtures/drupal'),
 ]);
 
 $process = proc_open("php " . escapeshellarg($serverScript), $descriptors, $pipes, dirname(__DIR__), $env);

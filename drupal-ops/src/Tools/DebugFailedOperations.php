@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class DebugFailedOperations {
     private DrushAdapter $adapter;
@@ -20,8 +21,11 @@ class DebugFailedOperations {
         #[Schema(description: "Watchdog severity threshold (0=Emergency..3=Error). Entries at or below this level are included.")]
         ?int $severity_threshold = 3,
         #[Schema(description: "Domains to scan: watchdog, queues, updates, cron")]
-        ?array $domains = null
+        ?array $domains = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = [];
             if ($since !== null) $params['since'] = $since;

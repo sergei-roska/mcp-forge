@@ -5,6 +5,7 @@ namespace DrupalMcp\Config\Tools;
 use DrupalMcp\Config\Adapter\DrushAdapter;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class InspectRecipeState {
     private DrushAdapter $adapter;
@@ -15,8 +16,11 @@ class InspectRecipeState {
 
     public function execute(
         #[Schema(description: "Name of a specific recipe to inspect. If omitted, returns all.")]
-        ?string $recipe_name = null
+        ?string $recipe_name = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $php = <<<PHP
 if (!class_exists('\\\\Drupal\\\\Core\\\\Recipe\\\\Recipe')) return [];

@@ -19,21 +19,11 @@ use DrupalMcp\Static\Tools\SummarizeCodeInventory;
 use DrupalMcp\Static\Tools\ReadSyncConfig;
 use DrupalMcp\SharedArgs\SharedArgsSchema;
 
-try {
-    $resolved = \DrupalMcp\SharedArgs\ProjectRootResolver::resolve($argv ?? null, __DIR__);
-    $projectRoot = $resolved['project_root'];
-    $drupalRoot = $resolved['drupal_root'];
-} catch (\Exception $e) {
-    fwrite(STDERR, "ENV_NOT_READY: " . $e->getMessage() . "\n");
-    exit(1);
-}
-
-try {
-    $adapter = new FileAdapter($projectRoot, $drupalRoot);
-} catch (\Exception $e) {
-    fwrite(STDERR, "ENV_NOT_READY: " . $e->getMessage() . "\n");
-    exit(1);
-}
+// Project root resolution is lazy: the server always starts, and the root is
+// auto-detected on the first tool call (PROJECT_ROOT env -> --project-root ->
+// install path -> CWD walk-up). An unresolvable root surfaces as a clean
+// ENV_NOT_READY tool error instead of killing the server at startup.
+$adapter = new FileAdapter(null, null, $argv ?? null, __DIR__);
 
 $container = new \Mcp\Capability\Registry\Container();
 

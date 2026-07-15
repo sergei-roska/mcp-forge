@@ -7,6 +7,7 @@ use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Symfony\Component\Yaml\Yaml;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only diff: reads a single config object from the `config` table (active)
@@ -24,8 +25,11 @@ class DiffActiveVsSync {
         #[Schema(description: "Name of the config object to compare.")]
         string $config_name,
         #[Schema(description: "Include raw data representation of both sides.")]
-        bool $include_patch = false
+        bool $include_patch = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             // Read active from config table
             $activeData = null;

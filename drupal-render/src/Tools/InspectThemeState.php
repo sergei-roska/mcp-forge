@@ -5,6 +5,7 @@ namespace DrupalMcp\Render\Tools;
 use DrupalMcp\Render\Adapter\DrushAdapter;
 use DrupalMcp\Render\Adapter\AdapterException;
 use DrupalMcp\Render\Support\Envelope;
+use Mcp\Server\RequestContext;
 
 class InspectThemeState {
     private DrushAdapter $adapter;
@@ -13,7 +14,9 @@ class InspectThemeState {
         $this->adapter = $adapter;
     }
 
-    public function execute(): array {
+    public function execute(?RequestContext $context = null): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $php = <<<'PHP'
 $theme_manager = \Drupal::service('theme.manager');

@@ -5,6 +5,7 @@ namespace DrupalMcp\Render\Tools;
 use DrupalMcp\Render\Adapter\DrushAdapter;
 use DrupalMcp\Render\Adapter\AdapterException;
 use DrupalMcp\Render\Support\Envelope;
+use Mcp\Server\RequestContext;
 
 class InspectThemes {
     private DrushAdapter $adapter;
@@ -23,8 +24,11 @@ class InspectThemes {
         ?bool $exclude_noise = false,
         ?int $max_chars = null,
         ?string $sort = null,
-        ?string $sort_direction = null
+        ?string $sort_direction = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = [];
             if ($limit !== null) $params['limit'] = $limit;

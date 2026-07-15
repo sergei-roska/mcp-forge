@@ -6,6 +6,7 @@ use DrupalMcp\DbOps\Adapter\PdoAdapter;
 use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only implementation: reads connection driver introspection data from
@@ -22,8 +23,11 @@ class DebugEnvironmentSummary {
 
     public function execute(
         #[Schema(description: "Include PHP, database server, host, and client versions.")]
-        ?bool $include_runtime_versions = false
+        ?bool $include_runtime_versions = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $pdo     = $this->adapter->getPdo();
             $dbInfo  = $this->adapter->getDbInfo();

@@ -6,6 +6,7 @@ use DrupalMcp\DbOps\Adapter\PdoAdapter;
 use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only health check aggregator. Composes results from individual SQL
@@ -23,8 +24,11 @@ class DebugRuntimeHealth {
         #[Schema(description: "Include status details per domain (env, updates, cron).")]
         ?bool $include_domains = false,
         #[Schema(description: "Include suggested actions for warnings/errors.")]
-        ?bool $include_recommendations = false
+        ?bool $include_recommendations = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $pdo     = $this->adapter->getPdo();
             $dbInfo  = $this->adapter->getDbInfo();

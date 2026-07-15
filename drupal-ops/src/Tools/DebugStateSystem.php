@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * mirrored for availability in ops context; canonical SQL impl lives in drupal-db-ops.
@@ -23,8 +24,11 @@ class DebugStateSystem {
         #[Schema(description: "Retrieve matching key prefixes")]
         ?string $prefix = null,
         #[Schema(description: "Key profiles (e.g. cron, maintenance, update)")]
-        ?string $allowlist_profile = null
+        ?string $allowlist_profile = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $allowlist = [
                 'system.cron_last',

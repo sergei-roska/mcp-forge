@@ -5,6 +5,7 @@ namespace DrupalMcp\Render\Tools;
 use DrupalMcp\Render\Adapter\DrushAdapter;
 use DrupalMcp\Render\Adapter\AdapterException;
 use DrupalMcp\Render\Support\Envelope;
+use Mcp\Server\RequestContext;
 
 class InspectSdcComponents {
     private DrushAdapter $adapter;
@@ -13,7 +14,9 @@ class InspectSdcComponents {
         $this->adapter = $adapter;
     }
 
-    public function execute(?string $component_id = null): array {
+    public function execute(?string $component_id = null, ?RequestContext $context = null): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $php = <<<'PHP'
 if (!\Drupal::hasService('plugin.manager.sdc')) {

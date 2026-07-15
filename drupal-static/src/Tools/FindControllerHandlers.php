@@ -6,6 +6,7 @@ use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
 use DrupalMcp\Static\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class FindControllerHandlers {
     private FileAdapter $adapter;
@@ -18,8 +19,11 @@ class FindControllerHandlers {
         #[Schema(description: "Optional exact Drupal route name (e.g., 'entity.node.canonical') to trace to its controller class and method.")]
         ?string $route_name = null,
         #[Schema(description: "Optional URL path substring (e.g., '/node/{node}') to filter route definitions. Case-insensitive.")]
-        ?string $path = null
+        ?string $path = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $files = $this->adapter->findFiles('/', '*.routing.yml');
             $routes = [];

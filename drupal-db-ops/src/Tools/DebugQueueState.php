@@ -6,6 +6,7 @@ use DrupalMcp\DbOps\Adapter\PdoAdapter;
 use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only implementation: queries the `queue` table directly via PDO.
@@ -24,8 +25,11 @@ class DebugQueueState {
         #[Schema(description: "Include count of active/claimed in-progress items.")]
         ?bool $include_claimed = false,
         #[Schema(description: "Include sample records of failed or stale queue items.")]
-        ?bool $include_failed_samples = false
+        ?bool $include_failed_samples = false,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $pdo   = $this->adapter->getPdo();
             $table = $this->adapter->table('queue');

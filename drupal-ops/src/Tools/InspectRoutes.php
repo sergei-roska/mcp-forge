@@ -6,6 +6,7 @@ use DrupalMcp\Ops\Adapter\DrushAdapter;
 use DrupalMcp\Ops\Adapter\AdapterException;
 use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class InspectRoutes {
     private DrushAdapter $adapter;
@@ -20,8 +21,11 @@ class InspectRoutes {
         #[Schema(description: "Offset for pagination")]
         ?int $offset = null,
         #[Schema(description: "Filter by route name substring, path substring, or exact path (starting with /)")]
-        ?string $query = null
+        ?string $query = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $params = [];
             if ($limit !== null) $params['limit'] = $limit;

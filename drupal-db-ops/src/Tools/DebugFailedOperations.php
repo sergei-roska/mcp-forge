@@ -6,6 +6,7 @@ use DrupalMcp\DbOps\Adapter\PdoAdapter;
 use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only cross-domain failure scanner. Scans watchdog (errors), queue backlogs,
@@ -27,8 +28,11 @@ class DebugFailedOperations {
         #[Schema(description: "Max watchdog severity level to report (0=Emergency to 3=Error).")]
         ?int $severity_threshold = 3,
         #[Schema(description: "Specific domains to scan: watchdog, queues, cron.")]
-        ?array $domains = null
+        ?array $domains = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $pdo     = $this->adapter->getPdo();
             $domains = $domains ?? ['watchdog', 'queues', 'cron'];

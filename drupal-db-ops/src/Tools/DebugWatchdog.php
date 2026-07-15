@@ -6,6 +6,7 @@ use DrupalMcp\DbOps\Adapter\PdoAdapter;
 use DrupalMcp\DbOps\Adapter\AdapterException;
 use DrupalMcp\DbOps\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 /**
  * SQL-only implementation: queries the `watchdog` table directly via PDO.
@@ -34,8 +35,11 @@ class DebugWatchdog {
         #[Schema(description: "Filter by user ID.")]
         ?int $uid = null,
         #[Schema(description: "Max entries to return.")]
-        ?int $limit = 50
+        ?int $limit = 50,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $pdo   = $this->adapter->getPdo();
             $table = $this->adapter->table('watchdog');

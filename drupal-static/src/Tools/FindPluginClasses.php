@@ -6,6 +6,7 @@ use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
 use DrupalMcp\Static\Support\Envelope;
 use Mcp\Attribute\Schema;
+use Mcp\Server\RequestContext;
 
 class FindPluginClasses {
     private FileAdapter $adapter;
@@ -18,8 +19,11 @@ class FindPluginClasses {
         #[Schema(description: "Optional case-insensitive substring of the plugin folder or namespace (e.g., 'Block', 'FieldFormatter', 'QueueWorker').")]
         ?string $plugin_type = null,
         #[Schema(description: "Optional case-insensitive substring of the plugin ID (declared via annotations/attributes, e.g., 'user_login_block') to find.")]
-        ?string $plugin_id = null
+        ?string $plugin_id = null,
+        ?RequestContext $context = null
     ): array {
+        $this->adapter->setRequestContext($context);
+
         try {
             $symbols = $this->adapter->scanSymbols();
             $results = [];
