@@ -103,8 +103,15 @@ PHP;
             return Envelope::ok($summary, [$results], [], [
                 'tool' => 'debug_state_system'
             ]);
+        } catch (AdapterException $e) {
+            // Never report an unreachable state store as "no state keys" — an empty
+            // data array is indistinguishable from a legitimately empty result. This
+            // was the only one of this server's tools that did not fail loudly.
+            return Envelope::error('DRUPAL_BOOTSTRAP_FAILED', $e->getMessage(), 'Make sure your local site is running and bootstrapped, or query the same keys via drupal-db-ops', [
+                'tool' => 'debug_state_system'
+            ]);
         } catch (\Exception $e) {
-            return Envelope::ok("State System: offline. Error: " . $e->getMessage(), [], [], [
+            return Envelope::error('UNEXPECTED_ERROR', $e->getMessage(), 'Check server logs for details', [
                 'tool' => 'debug_state_system'
             ]);
         }

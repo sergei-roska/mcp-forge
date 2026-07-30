@@ -3,6 +3,7 @@
 namespace DrupalMcp\Config\Tools;
 
 use DrupalMcp\Config\Adapter\DrushAdapter;
+use DrupalMcp\Config\Adapter\AdapterException;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Mcp\Server\RequestContext;
@@ -41,15 +42,15 @@ PHP;
             return Envelope::ok("Owner detected for " . $config_name . ".", [$result], [], [
                 'tool' => 'find_config_owner'
             ]);
+        } catch (AdapterException $e) {
+            // Owner lookup needs the module list, which only exists in a booted
+            // Drupal. Returning owner_type 'unknown' with confidence 0 was
+            // indistinguishable from a genuine "no owner found" answer.
+            return Envelope::error('DRUPAL_BOOTSTRAP_FAILED', $e->getMessage(), 'Make sure your local site is running and bootstrapped', [
+                'tool' => 'find_config_owner'
+            ]);
         } catch (\Exception $e) {
-            $fallbackResult = [
-                'name' => $config_name,
-                'owner_type' => 'unknown',
-                'owner_name' => 'unknown',
-                'confidence' => 0,
-                'warning' => 'Drush execution failed: ' . $e->getMessage()
-            ];
-            return Envelope::ok("Owner detection failed (fallback).", [$fallbackResult], [], [
+            return Envelope::error('UNEXPECTED_ERROR', $e->getMessage(), 'Check server logs for details', [
                 'tool' => 'find_config_owner'
             ]);
         }

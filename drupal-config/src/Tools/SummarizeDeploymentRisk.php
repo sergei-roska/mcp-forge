@@ -3,6 +3,7 @@
 namespace DrupalMcp\Config\Tools;
 
 use DrupalMcp\Config\Adapter\DrushAdapter;
+use DrupalMcp\Config\Adapter\AdapterException;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Server\RequestContext;
 
@@ -19,32 +20,46 @@ class SummarizeDeploymentRisk {
         try {
             $driftTool = new DetectConfigDrift($this->adapter);
             $driftRes = $driftTool->execute();
-            
+
+            // Drift is the substance of this summary. Without it there is no risk
+            // assessment to report, and returning ok:true with an unknown drift count
+            // would hand a deploy gate a green light it has not earned.
+            if (!$driftRes['ok']) {
+                $err = $driftRes['errors'][0] ?? [];
+
+                return Envelope::error(
+                    $err['code'] ?? 'UNEXPECTED_ERROR',
+                    'Deployment risk cannot be assessed: drift detection failed. ' . ($err['message'] ?? 'no detail reported'),
+                    'Do not treat this as a clean deployment — resolve the failure and re-run',
+                    ['tool' => 'summarize_deployment_risk']
+                );
+            }
+
             $splitTool = new InspectConfigSplitState($this->adapter);
             $splitRes = $splitTool->execute();
-            
-            $driftItems = $driftRes['ok'] ? $driftRes['data'] : [];
+
+            $driftItems = $driftRes['data'];
+            // Split state is supplementary; losing it degrades the answer, not voids it.
             $splits = $splitRes['ok'] ? $splitRes['data'] : [];
-            
+            $degraded = !$splitRes['ok'] || !empty($driftRes['meta']['degraded']);
+
             $riskItems = [];
             $blockers = [];
             $checks = ['Check if all config is exported to sync storage.'];
-            
-            // Check drift results
-            if (isset($driftRes['errors']) && !empty($driftRes['errors'])) {
-                $blockers[] = 'Drift detection failed due to Drush bootstrap failure.';
-                $driftCount = 'unknown';
-            } else {
-                $driftCount = $driftRes['counts']['total'] ?? count($driftItems);
-                foreach ($driftItems as $item) {
-                    if (isset($item['name'])) {
-                        if (strpos($item['name'], 'field.storage') !== false || strpos($item['name'], 'core.extension') !== false) {
-                            $riskItems[] = $item['name'];
-                        }
+
+            if (!$splitRes['ok']) {
+                $blockers[] = 'Config split state unavailable: ' . ($splitRes['errors'][0]['message'] ?? 'unknown error');
+            }
+
+            $driftCount = $driftRes['counts']['total'] ?? count($driftItems);
+            foreach ($driftItems as $item) {
+                if (isset($item['name'])) {
+                    if (strpos($item['name'], 'field.storage') !== false || strpos($item['name'], 'core.extension') !== false) {
+                        $riskItems[] = $item['name'];
                     }
                 }
             }
-            
+
             // Check active splits
             $activeSplits = [];
             foreach ($splits as $s) {
@@ -59,27 +74,28 @@ class SummarizeDeploymentRisk {
             
             $summary = "Found " . $driftCount . " items drifting.";
             if (!empty($blockers)) {
-                $summary = "INCOMPLETE: " . $blockers[0];
+                $summary = "PARTIAL: " . $driftCount . " items drifting, but " . $blockers[0];
             }
-            
+
             $result = [
                 'summary' => $summary,
                 'highest_risk_items' => $riskItems,
                 'blockers' => $blockers,
                 'suggested_checks' => $checks
             ];
-            
-            return Envelope::ok($summary, [$result], [], [
+
+            $meta = ['tool' => 'summarize_deployment_risk'];
+            if ($degraded) {
+                $meta['degraded'] = true;
+            }
+
+            return Envelope::ok($summary, [$result], [], $meta);
+        } catch (AdapterException $e) {
+            return Envelope::error('DRUPAL_BOOTSTRAP_FAILED', $e->getMessage(), 'Do not treat this as a clean deployment — resolve the failure and re-run', [
                 'tool' => 'summarize_deployment_risk'
             ]);
         } catch (\Exception $e) {
-            $errResult = [
-                'summary' => 'Deployment Risk Analysis: FAILED. Error: ' . $e->getMessage(),
-                'highest_risk_items' => [],
-                'blockers' => [$e->getMessage()],
-                'suggested_checks' => []
-            ];
-            return Envelope::ok("Deployment Risk Analysis: FAILED.", [$errResult], [], [
+            return Envelope::error('UNEXPECTED_ERROR', $e->getMessage(), 'Check server logs for details', [
                 'tool' => 'summarize_deployment_risk'
             ]);
         }

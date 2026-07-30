@@ -122,6 +122,24 @@ namespace Drupal\Core\Recipe {
     class Recipe {}
 }
 
+namespace Drupal\Core\Config {
+    /**
+     * Minimal stand-in for core's StorageComparer, enough for detect_config_drift.
+     */
+    class StorageComparer {
+        public function __construct($sourceStorage, $targetStorage) {}
+        public function createChangelist() { return $this; }
+        public function getChangelist() {
+            return [
+                'create' => [],
+                'update' => ['system.site'],
+                'delete' => [],
+                'rename' => [],
+            ];
+        }
+    }
+}
+
 namespace {
     // Intercept Lando command
     $args = $argv;
@@ -139,7 +157,17 @@ if ($args[0] === 'version') {
 
 if ($args[0] === 'drush') {
     array_shift($args); // remove drush
-    
+
+    // Simulate a site that is up but whose Drupal will not bootstrap, so the
+    // failure paths of every tool can be asserted deterministically.
+    if (getenv('MOCK_DRUPAL_DOWN')) {
+        echo json_encode([
+            'error' => 'DRUPAL_NOT_BOOTSTRAPPED',
+            'message' => 'mock: Drupal failed to bootstrap',
+        ]);
+        exit(0);
+    }
+
     // Find php-eval
     $evalIdx = array_search('php-eval', $args);
     if ($evalIdx !== false && isset($args[$evalIdx + 1])) {

@@ -30,6 +30,7 @@ class InspectConfigObject {
         try {
             $results = ['config_name' => $config_name];
             $warning = null;
+            $activeError = null;
             
             if ($source === 'active' || $source === 'both') {
                 try {
@@ -51,9 +52,10 @@ PHP;
                         'include_overrides' => $include_overrides
                     ]);
                     $results['active'] = $activeData;
-                } catch (\Exception $e) {
+                } catch (AdapterException $e) {
                     $warning = "Active storage unavailable: " . $e->getMessage();
                     $results['active'] = null;
+                    $activeError = $e;
                 }
             }
             
@@ -70,12 +72,29 @@ PHP;
                 }
             }
             
+            // Active storage was requested but unreadable. With no sync data to fall
+            // back on there is nothing to return, so fail rather than answer ok:true
+            // with active => null, which reads as "the object does not exist".
+            if ($activeError !== null && empty($results['sync'])) {
+                return Envelope::error('DRUPAL_BOOTSTRAP_FAILED', $activeError->getMessage(), 'Read the same object from sync storage with source: "sync", or from the database via drupal-db-ops', [
+                    'tool' => 'inspect_config_object'
+                ]);
+            }
+
             $summary = "Inspected " . $config_name . " from " . $source . ".";
             if ($warning) {
                 $summary .= " (Warning: " . $warning . ")";
             }
-            
-            return Envelope::ok($summary, [$results], [], [
+
+            $meta = ['tool' => 'inspect_config_object'];
+            if ($activeError !== null) {
+                // Sync data is present, so the answer is real but partial.
+                $meta['degraded'] = true;
+            }
+
+            return Envelope::ok($summary, [$results], [], $meta);
+        } catch (AdapterException $e) {
+            return Envelope::error('DRUPAL_BOOTSTRAP_FAILED', $e->getMessage(), 'Make sure your local site is running and bootstrapped', [
                 'tool' => 'inspect_config_object'
             ]);
         } catch (\Exception $e) {

@@ -3,6 +3,7 @@
 namespace DrupalMcp\Config\Tools;
 
 use DrupalMcp\Config\Adapter\DrushAdapter;
+use DrupalMcp\Config\Adapter\AdapterException;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Mcp\Server\RequestContext;
@@ -38,8 +39,14 @@ PHP;
             return Envelope::ok("Recipe state for " . ($recipe_name ?: 'all') . ".", $results, [], [
                 'tool' => 'inspect_recipe_state'
             ]);
+        } catch (AdapterException $e) {
+            // The snippet above returns an empty list when the Recipe API is absent.
+            // Reaching here means Drupal is unreachable, not that there are no recipes.
+            return Envelope::error('DRUPAL_BOOTSTRAP_FAILED', $e->getMessage(), 'Make sure your local site is running and bootstrapped', [
+                'tool' => 'inspect_recipe_state'
+            ]);
         } catch (\Exception $e) {
-            return Envelope::ok("Recipe State: offline. Error: " . $e->getMessage(), [], [], [
+            return Envelope::error('UNEXPECTED_ERROR', $e->getMessage(), 'Check server logs for details', [
                 'tool' => 'inspect_recipe_state'
             ]);
         }

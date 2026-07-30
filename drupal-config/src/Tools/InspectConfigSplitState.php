@@ -3,6 +3,7 @@
 namespace DrupalMcp\Config\Tools;
 
 use DrupalMcp\Config\Adapter\DrushAdapter;
+use DrupalMcp\Config\Adapter\AdapterException;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Mcp\Server\RequestContext;
@@ -47,8 +48,15 @@ PHP;
             return Envelope::ok("Found " . count($results) . " configuration splits.", $results, [], [
                 'tool' => 'inspect_config_split_state'
             ]);
+        } catch (AdapterException $e) {
+            // An empty split list is reported by the php-eval snippet above when
+            // config_split is not installed. Reaching here means Drupal itself is
+            // unreachable, which must not be reported as "no splits found".
+            return Envelope::error('DRUPAL_BOOTSTRAP_FAILED', $e->getMessage(), 'Make sure your local site is running and bootstrapped', [
+                'tool' => 'inspect_config_split_state'
+            ]);
         } catch (\Exception $e) {
-            return Envelope::ok("Config Split State: offline or module not installed. Error: " . $e->getMessage(), [], [], [
+            return Envelope::error('UNEXPECTED_ERROR', $e->getMessage(), 'Check server logs for details', [
                 'tool' => 'inspect_config_split_state'
             ]);
         }

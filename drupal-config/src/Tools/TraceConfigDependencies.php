@@ -114,8 +114,11 @@ PHP;
                     'warning' => 'Drush bootstrap failed: ' . $drushError->getMessage() . '. Results based on sync storage files.'
                 ];
                 
+                // A real, if partial, answer: sync storage was actually read. Flagged in
+                // meta so callers can detect the degradation without parsing prose.
                 return Envelope::ok("Dependency trace for " . $config_name . " (fallback).", [$result], [], [
-                    'tool' => 'trace_config_dependencies'
+                    'tool' => 'trace_config_dependencies',
+                    'degraded' => true
                 ]);
             }
         } catch (\Exception $e) {

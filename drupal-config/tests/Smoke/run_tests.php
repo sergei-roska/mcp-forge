@@ -101,24 +101,113 @@ $tests = [
     }
 ];
 
+/**
+ * Failure-path tests: the site is up but Drupal will not bootstrap.
+ *
+ * Every tool must either fail loudly with DRUPAL_BOOTSTRAP_FAILED, or — where a
+ * genuine partial answer exists from sync storage on disk — return ok:true with
+ * meta.degraded set. What none of them may do is return ok:true with empty or
+ * null data, which is indistinguishable from a legitimate "nothing found".
+ */
+$failurePathTests = [
+    'detect_config_drift fails loudly' => function(DrushAdapter $adapter) {
+        $res = (new DetectConfigDrift($adapter))->execute();
+        assertBootstrapFailure($res);
+        return true;
+    },
+    'summarize_deployment_risk fails loudly' => function(DrushAdapter $adapter) {
+        // Regression guard: this used to return ok:true, handing a deploy gate a
+        // green light while drift had in fact never been checked.
+        $res = (new SummarizeDeploymentRisk($adapter))->execute();
+        assertBootstrapFailure($res);
+        return true;
+    },
+    'debug_state_system fails loudly' => function(DrushAdapter $adapter) {
+        $res = (new DebugStateSystem($adapter))->execute(['system.cron_last']);
+        assertBootstrapFailure($res);
+        return true;
+    },
+    'inspect_config_split_state fails loudly' => function(DrushAdapter $adapter) {
+        $res = (new InspectConfigSplitState($adapter))->execute();
+        assertBootstrapFailure($res);
+        return true;
+    },
+    'inspect_recipe_state fails loudly' => function(DrushAdapter $adapter) {
+        $res = (new InspectRecipeState($adapter))->execute('test_recipe');
+        assertBootstrapFailure($res);
+        return true;
+    },
+    'find_config_owner fails loudly' => function(DrushAdapter $adapter) {
+        $res = (new FindConfigOwner($adapter))->execute('system.site');
+        assertBootstrapFailure($res);
+        return true;
+    },
+    'inspect_config_object active-only fails loudly' => function(DrushAdapter $adapter) {
+        $res = (new InspectConfigObject($adapter))->execute('system.site', 'active');
+        assertBootstrapFailure($res);
+        return true;
+    },
+    'inspect_config_object both degrades to sync' => function(DrushAdapter $adapter) {
+        $res = (new InspectConfigObject($adapter))->execute('system.site', 'both');
+        assertDegraded($res);
+        assertEqual($res['data'][0]['active'], null);
+        assertEqual($res['data'][0]['sync']['name'], 'Mock Drupal Site (Sync)');
+        return true;
+    },
+    'diff_active_vs_sync degrades without claiming added' => function(DrushAdapter $adapter) {
+        // Regression guard: an unreadable active storage used to be reported as
+        // status 'added', i.e. "this config object is new".
+        $res = (new DiffActiveVsSync($adapter))->execute('system.site');
+        assertDegraded($res);
+        assertEqual($res['data'][0]['status'], 'active_unavailable');
+        assertEqual($res['data'][0]['risk_level'], 'unknown');
+        return true;
+    },
+    'trace_config_dependencies degrades to sync' => function(DrushAdapter $adapter) {
+        $res = (new TraceConfigDependencies($adapter))->execute('system.site');
+        assertDegraded($res);
+        assertEqual($res['data'][0]['method'], 'filesystem_fallback');
+        assertContains($res['data'][0]['required_by'], 'user.settings');
+        return true;
+    },
+    'analyze_config_impact propagates degradation' => function(DrushAdapter $adapter) {
+        $res = (new AnalyzeConfigImpact($adapter))->execute('system.site');
+        assertDegraded($res);
+        return true;
+    },
+];
+
 $passed = 0;
 $failed = 0;
 
-foreach ($tests as $name => $test) {
-    try {
-        echo "Running test '$name'... ";
-        if ($test($adapter)) {
-            echo "PASSED\n";
-            $passed++;
+function runSuite(string $label, array $suite, DrushAdapter $adapter, int &$passed, int &$failed): void {
+    echo $label . "\n";
+    foreach ($suite as $name => $test) {
+        try {
+            echo "Running test '$name'... ";
+            if ($test($adapter)) {
+                echo "PASSED\n";
+                $passed++;
+            }
+        } catch (\Exception $e) {
+            echo "FAILED\n";
+            echo "  Error: " . $e->getMessage() . "\n";
+            $failed++;
         }
-    } catch (\Exception $e) {
-        echo "FAILED\n";
-        echo "  Error: " . $e->getMessage() . "\n";
-        $failed++;
     }
+    echo "\n";
 }
 
-echo "\nSummary: $passed passed, $failed failed.\n";
+runSuite('--- Happy path (Drupal bootstraps) ---', $tests, $adapter, $passed, $failed);
+
+// Symfony Process builds the child environment as $_ENV + the subset of getenv()
+// whose keys also exist in $_SERVER, so a putenv()-only variable never reaches the
+// mock lando. All three have to be set.
+setMockEnv('MOCK_DRUPAL_DOWN', '1');
+runSuite('--- Failure path (Drupal will not bootstrap) ---', $failurePathTests, $adapter, $passed, $failed);
+setMockEnv('MOCK_DRUPAL_DOWN', null);
+
+echo "Summary: $passed passed, $failed failed.\n";
 if ($failed > 0) {
     exit(1);
 }
@@ -146,5 +235,36 @@ function assertEqual($actual, $expected) {
 function assertContains(array $arr, $item) {
     if (!in_array($item, $arr)) {
         throw new \Exception("Expected array to contain " . var_export($item, true) . ", array: " . json_encode($arr));
+    }
+}
+
+function setMockEnv(string $name, ?string $value): void {
+    if ($value === null) {
+        putenv($name);
+        unset($_ENV[$name], $_SERVER[$name]);
+        return;
+    }
+    putenv("$name=$value");
+    $_ENV[$name] = $value;
+    $_SERVER[$name] = $value;
+}
+
+function assertBootstrapFailure(array $envelope) {
+    if (!empty($envelope['ok'])) {
+        throw new \Exception("Expected ok:false on bootstrap failure, got ok:true: " . json_encode($envelope));
+    }
+    $code = $envelope['errors'][0]['code'] ?? null;
+    if ($code !== 'DRUPAL_BOOTSTRAP_FAILED') {
+        throw new \Exception("Expected DRUPAL_BOOTSTRAP_FAILED, got " . var_export($code, true));
+    }
+}
+
+function assertDegraded(array $envelope) {
+    assertOk($envelope);
+    if (empty($envelope['meta']['degraded'])) {
+        throw new \Exception("Expected meta.degraded to be set on a partial answer: " . json_encode($envelope));
+    }
+    if (empty($envelope['data'])) {
+        throw new \Exception("A degraded answer must still carry data: " . json_encode($envelope));
     }
 }

@@ -3,6 +3,7 @@
 namespace DrupalMcp\Config\Tools;
 
 use DrupalMcp\Config\Adapter\DrushAdapter;
+use DrupalMcp\Config\Adapter\AdapterException;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Mcp\Server\RequestContext;
@@ -115,15 +116,15 @@ PHP;
                     'tool' => 'detect_config_drift'
                 ]
             );
+        } catch (AdapterException $e) {
+            // Drift can only be computed by StorageComparer inside a booted Drupal.
+            // There is no partial answer, so this must fail loudly: a deploy gate
+            // reading ok:true with drift_count:null would treat it as "no drift".
+            return Envelope::error('DRUPAL_BOOTSTRAP_FAILED', $e->getMessage(), 'Drift cannot be computed without a booted Drupal — do not treat this as "no drift"', [
+                'tool' => 'detect_config_drift'
+            ]);
         } catch (\Exception $e) {
-            $fallbackResult = [
-                'drift_count' => null,
-                'items' => [],
-                'ignored_count' => 0,
-                'warning' => 'Drift detection failed: ' . $e->getMessage()
-            ];
-            
-            return Envelope::ok("Drift detection unavailable (fallback).", [$fallbackResult], [], [
+            return Envelope::error('UNEXPECTED_ERROR', $e->getMessage(), 'Check server logs for details', [
                 'tool' => 'detect_config_drift'
             ]);
         }

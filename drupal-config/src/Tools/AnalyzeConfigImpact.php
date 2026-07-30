@@ -3,6 +3,7 @@
 namespace DrupalMcp\Config\Tools;
 
 use DrupalMcp\Config\Adapter\DrushAdapter;
+use DrupalMcp\Config\Adapter\AdapterException;
 use DrupalMcp\Config\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Mcp\Server\RequestContext;
@@ -22,14 +23,25 @@ class AnalyzeConfigImpact {
         $this->adapter->setRequestContext($context);
 
         try {
+            // Both sub-tools return envelopes rather than throwing, so their failures
+            // have to be propagated explicitly — otherwise an unreachable Drupal
+            // produces a confident-looking risk assessment built on empty data.
             $diffTool = new DiffActiveVsSync($this->adapter);
             $diffRes = $diffTool->execute($config_name);
-            $diffData = $diffRes['ok'] && !empty($diffRes['data']) ? $diffRes['data'][0] : [];
-            
+            if (!$diffRes['ok']) {
+                return $this->propagate($diffRes, 'diff_active_vs_sync', $config_name);
+            }
+            $diffData = !empty($diffRes['data']) ? $diffRes['data'][0] : [];
+
             $depsTool = new TraceConfigDependencies($this->adapter);
             $depsRes = $depsTool->execute($config_name, 1, 'required_by');
-            $depsData = $depsRes['ok'] && !empty($depsRes['data']) ? $depsRes['data'][0] : [];
-            
+            if (!$depsRes['ok']) {
+                return $this->propagate($depsRes, 'trace_config_dependencies', $config_name);
+            }
+            $depsData = !empty($depsRes['data']) ? $depsRes['data'][0] : [];
+
+            $degraded = !empty($diffRes['meta']['degraded']) || !empty($depsRes['meta']['degraded']);
+
             $status = $diffData['status'] ?? 'unknown';
             $riskLevel = $diffData['risk_level'] ?? 'medium';
             $dependents = $depsData['required_by'] ?? [];
@@ -61,17 +73,34 @@ class AnalyzeConfigImpact {
                 'required_followups' => $followups
             ];
             
-            return Envelope::ok("Impact analysis for " . $config_name . ". Risk: " . $riskLevel . ".", [$result], [], [
+            $meta = ['tool' => 'analyze_config_impact'];
+            if ($degraded) {
+                $meta['degraded'] = true;
+            }
+
+            return Envelope::ok("Impact analysis for " . $config_name . ". Risk: " . $riskLevel . ".", [$result], [], $meta);
+        } catch (AdapterException $e) {
+            return Envelope::error('DRUPAL_BOOTSTRAP_FAILED', $e->getMessage(), 'Make sure your local site is running and bootstrapped', [
                 'tool' => 'analyze_config_impact'
             ]);
         } catch (\Exception $e) {
-            $errResult = [
-                'target' => $config_name,
-                'error' => $e->getMessage()
-            ];
-            return Envelope::ok("Error analyzing impact.", [$errResult], [], [
+            return Envelope::error('UNEXPECTED_ERROR', $e->getMessage(), 'Check server logs for details', [
                 'tool' => 'analyze_config_impact'
             ]);
         }
+    }
+
+    /**
+     * Re-emit a failed sub-tool envelope under this tool's name, preserving its code.
+     */
+    private function propagate(array $subResult, string $subTool, string $configName): array {
+        $err = $subResult['errors'][0] ?? [];
+
+        return Envelope::error(
+            $err['code'] ?? 'UNEXPECTED_ERROR',
+            'Impact analysis for ' . $configName . ' aborted: ' . $subTool . ' failed. ' . ($err['message'] ?? 'no detail reported'),
+            $err['hint'] ?? 'Make sure your local site is running and bootstrapped',
+            ['tool' => 'analyze_config_impact']
+        );
     }
 }
