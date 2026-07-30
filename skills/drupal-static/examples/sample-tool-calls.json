@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "drupal-static-sample-queries",
+  "description": "Pre-baked, canonical JSON payloads for drupal-static MCP server tools.",
+  "samples": [
+    {
+      "name": "list_custom_modules",
+      "description": "List all custom modules in the workspace",
+      "tool": "list_custom_modules",
+      "arguments": {}
+    },
+    {
+      "name": "find_form_alter_hooks",
+      "description": "Find all form alter hook implementations across custom modules",
+      "tool": "find_hook_implementations",
+      "arguments": {
+        "hook_name": "form_alter",
+        "limit": 20
+      }
+    },
+    {
+      "name": "find_block_plugins",
+      "description": "Find all custom Block plugins",
+      "tool": "find_plugin_classes",
+      "arguments": {
+        "plugin_type": "block"
+      }
+    },
+    {
+      "name": "find_service_by_class",
+      "description": "Find service definition by PHP class name",
+      "tool": "find_service_definitions",
+      "arguments": {
+        "class_name": "CustomBreadcrumbBuilder"
+      }
+    },
+    {
+      "name": "trace_route_to_code",
+      "description": "Trace canonical node route to controller source code",
+      "tool": "trace_runtime_to_code",
+      "arguments": {
+        "domain": "route",
+        "identifier": "entity.node.canonical",
+        "limit": 5
+      }
+    },
+    {
+      "name": "read_node_type_configs",
+      "description": "Read all content type definitions from sync config",
+      "tool": "read_sync_config",
+      "arguments": {
+        "pattern": "node.type.",
+        "verbosity": "normal",
+        "limit": 20
+      }
+    }
+  ]
+}
