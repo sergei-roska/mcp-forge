@@ -10,7 +10,7 @@ use Mcp\Server\RequestContext;
 /**
  * SQL-only deployment risk summarizer. Aggregates drift detection results
  * via PDO and classifies the deployment risk based on changed config objects.
- * No Drupal container required.
+ * Requires: database reachable. Does not require Drupal to bootstrap.
  */
 class SummarizeDeploymentRisk {
     private PdoAdapter $adapter;

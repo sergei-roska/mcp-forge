@@ -10,7 +10,7 @@ use Mcp\Server\RequestContext;
 
 /**
  * SQL-only implementation: queries the `queue` table directly via PDO.
- * No Drupal container required.
+ * Requires: database reachable. Does not require Drupal to bootstrap.
  */
 class DebugQueueState {
     private PdoAdapter $adapter;

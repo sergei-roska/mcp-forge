@@ -12,7 +12,7 @@ use Mcp\Server\RequestContext;
  * SQL-only implementation: reads connection driver introspection data from
  * PDO and key_value state for maintenance mode. Reads Drupal version from
  * the `system` table (D10+: core.extension config row).
- * No Drupal container required.
+ * Requires: database reachable. Does not require Drupal to bootstrap.
  */
 class DebugEnvironmentSummary {
     private PdoAdapter $adapter;

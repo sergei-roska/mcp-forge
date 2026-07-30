@@ -13,7 +13,7 @@ use Mcp\Server\RequestContext;
  * SQL-only config object inspector. Reads from the `config` table (active
  * storage) and optionally compares against sync files on disk.
  * source='active' only — per TOOLS_MANIFEST note for MCP 6.
- * No Drupal container required.
+ * Requires: database reachable. Does not require Drupal to bootstrap.
  */
 class InspectConfigObject {
     private PdoAdapter $adapter;

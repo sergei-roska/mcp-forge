@@ -11,7 +11,7 @@ use Mcp\Server\RequestContext;
 /**
  * SQL-only implementation: checks existence of cache_* tables via
  * information_schema (MySQL) or pg_tables (PostgreSQL).
- * No Drupal container required.
+ * Requires: database reachable. Does not require Drupal to bootstrap.
  */
 class DebugCacheState {
     private PdoAdapter $adapter;

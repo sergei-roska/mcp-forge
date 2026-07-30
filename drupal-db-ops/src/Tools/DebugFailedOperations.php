@@ -10,7 +10,7 @@ use Mcp\Server\RequestContext;
 
 /**
  * SQL-only cross-domain failure scanner. Scans watchdog (errors), queue backlogs,
- * and cron state entirely via PDO. No Drupal container required.
+ * and cron state entirely via PDO. Requires: database reachable. Does not require Drupal to bootstrap.
  *
  * NOTE: Schema/entity update detection in this context is limited to DB schema
  * version reads from key_value (no UpdateRegistry service available).

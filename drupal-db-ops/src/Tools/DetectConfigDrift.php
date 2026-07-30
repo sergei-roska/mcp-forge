@@ -12,7 +12,7 @@ use Mcp\Server\RequestContext;
 /**
  * SQL-only config drift detector. Compares all names in the `config` table
  * (active) against .yml files in config/sync directory.
- * No Drupal container required.
+ * Requires: database reachable. Does not require Drupal to bootstrap.
  *
  * Detects: added (in sync, not active), removed (in active, not sync),
  * changed (both present but different), identical.

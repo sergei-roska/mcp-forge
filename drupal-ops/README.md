@@ -33,7 +33,7 @@ The `roots/list` fallback covers IDE clients (Cursor, VS Code, and others) that 
 
 For local installation, you can point the command to `vendor/bin/drupal-mcp-ops`. For global installation, `--project-root` is no longer required because IDE clients provide the workspace roots automatically, and terminal clients detect the root from the CWD.
 
-`DRUSH_OPTIONS_URI` and `DRUSH_URI` are forwarded to Drush as `--uri`.
+`DRUSH_OPTIONS_URI` and `DRUSH_URI` are optional and forwarded to Drush as `--uri`. Leave them unset unless you need them: `--uri` governs URL generation and multisite resolution, not bootstrap, so a wrong value does not fail loudly — it silently produces wrong absolute URLs. If you do set one, use the real URL of your local stack.
 
 ## Response format
 
@@ -45,7 +45,7 @@ The common envelope contains ok, summary, data, counts, meta, and errors. meta.e
 
 | Tool | Inputs | Output |
 |---|---|---|
-| debug_watchdog | wid, severity, type, query, since, until, uid, limit (50) | Filtered watchdog records. |
+| debug_watchdog | wid, severity, type, query, since, until, uid, limit (50) | Filtered watchdog records. `query` matches both the message template and its serialized variables, so class names and file paths are searchable. |
 | debug_queue_state | queue_name, include_claimed, include_failed_samples | Queue backlog and optional claimed/failed samples. |
 | debug_cron_state | include_recent_runs | Cron timestamps, status, locks, and recent logs. |
 | debug_cache_state | bin, include_size_estimate, include_stale_samples | Cache bins, counts, and stale samples. |

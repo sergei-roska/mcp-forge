@@ -12,7 +12,7 @@ use Mcp\Server\RequestContext;
 /**
  * SQL-only diff: reads a single config object from the `config` table (active)
  * and the corresponding .yml file from config/sync, then compares them.
- * No Drupal container required.
+ * Requires: database reachable. Does not require Drupal to bootstrap.
  */
 class DiffActiveVsSync {
     private PdoAdapter $adapter;

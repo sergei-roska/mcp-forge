@@ -43,14 +43,14 @@ $container->set(DebugWatchdog::class, $debugWatchdog);
 $builder->addTool(
     handler: [DebugWatchdog::class, 'execute'],
     name: 'debug_watchdog',
-    description: 'Query Drupal watchdog logs via SQL. No Drupal container required.',
+    description: 'Query Drupal watchdog logs via SQL. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
             'wid'      => ['type' => 'integer', 'description' => 'Specific log entry ID (WID).'],
             'severity' => ['type' => 'string',  'description' => 'Filter by severity (0=Emergency..7=Debug).'],
             'type'     => ['type' => 'string',  'description' => 'Filter by log type/channel.'],
-            'query'    => ['type' => 'string',  'description' => 'Substring search for message text.'],
+            'query'    => ['type' => 'string',  'description' => 'Substring matched against the message template and its serialized variables (class names, file paths, exception text).'],
             'since'    => ['type' => 'string',  'description' => 'Filter entries since datetime (e.g., -1 hour, 2026-01-01).'],
             'until'    => ['type' => 'string',  'description' => 'Filter entries until datetime.'],
             'uid'      => ['type' => 'integer', 'description' => 'Filter by user ID.'],
@@ -64,7 +64,7 @@ $container->set(DebugQueueState::class, $debugQueueState);
 $builder->addTool(
     handler: [DebugQueueState::class, 'execute'],
     name: 'debug_queue_state',
-    description: 'Inspect Drupal queue sizes and items via SQL. No Drupal container required.',
+    description: 'Inspect Drupal queue sizes and items via SQL. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -80,7 +80,7 @@ $container->set(DebugCronState::class, $debugCronState);
 $builder->addTool(
     handler: [DebugCronState::class, 'execute'],
     name: 'debug_cron_state',
-    description: 'Read Drupal cron execution timestamps and lock status via SQL. No Drupal container required.',
+    description: 'Read Drupal cron execution timestamps and lock status via SQL. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -94,7 +94,7 @@ $container->set(DebugCacheState::class, $debugCacheState);
 $builder->addTool(
     handler: [DebugCacheState::class, 'execute'],
     name: 'debug_cache_state',
-    description: 'List cache tables, entry counts, and stale items via SQL. No Drupal container required.',
+    description: 'List cache tables, entry counts, and stale items via SQL. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -110,7 +110,7 @@ $container->set(DebugUpdateState::class, $debugUpdateState);
 $builder->addTool(
     handler: [DebugUpdateState::class, 'execute'],
     name: 'debug_update_state',
-    description: 'Query active module schema versions and scan filesystem for pending database updates. No Drupal container required.',
+    description: 'Query active module schema versions and scan filesystem for pending database updates. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -125,7 +125,7 @@ $container->set(DebugEnvironmentSummary::class, $debugEnvironmentSummary);
 $builder->addTool(
     handler: [DebugEnvironmentSummary::class, 'execute'],
     name: 'debug_environment_summary',
-    description: 'Get Drupal version, maintenance mode status, and database details via SQL. No Drupal container required.',
+    description: 'Get Drupal version, maintenance mode status, and database details via SQL. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -139,7 +139,7 @@ $container->set(DebugStateSystem::class, $debugStateSystem);
 $builder->addTool(
     handler: [DebugStateSystem::class, 'execute'],
     name: 'debug_state_system',
-    description: 'Read Drupal State system variables from key_value table. Mirrored for availability in drupal-db-ops; canonical SQL implementation. No Drupal container required.',
+    description: 'Read Drupal State system variables from key_value table. Mirrored for availability in drupal-db-ops; canonical SQL implementation. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -155,7 +155,7 @@ $container->set(DebugRuntimeHealth::class, $debugRuntimeHealth);
 $builder->addTool(
     handler: [DebugRuntimeHealth::class, 'execute'],
     name: 'debug_runtime_health',
-    description: 'Analyze health status (maintenance mode, cron, db) using SQL data. No Drupal container required.',
+    description: 'Analyze health status (maintenance mode, cron, db) using SQL data. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -170,7 +170,7 @@ $container->set(DebugFailedOperations::class, $debugFailedOperations);
 $builder->addTool(
     handler: [DebugFailedOperations::class, 'execute'],
     name: 'debug_failed_operations',
-    description: 'Scan database (watchdog, queue, updates) for system failures. No Drupal container required.',
+    description: 'Scan database (watchdog, queue, updates) for system failures. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -190,7 +190,7 @@ $container->set(InspectConfigObject::class, $inspectConfigObject);
 $builder->addTool(
     handler: [InspectConfigObject::class, 'execute'],
     name: 'inspect_config_object',
-    description: 'Retrieve Drupal active config from DB or sync directory files. No Drupal container required.',
+    description: 'Retrieve Drupal active config from DB or sync directory files. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -206,7 +206,7 @@ $container->set(DiffActiveVsSync::class, $diffActiveVsSync);
 $builder->addTool(
     handler: [DiffActiveVsSync::class, 'execute'],
     name: 'diff_active_vs_sync',
-    description: 'Diff active DB config against sync directory files. No Drupal container required.',
+    description: 'Diff active DB config against sync directory files. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -222,7 +222,7 @@ $container->set(DetectConfigDrift::class, $detectConfigDrift);
 $builder->addTool(
     handler: [DetectConfigDrift::class, 'execute'],
     name: 'detect_config_drift',
-    description: 'Compare active database config table against sync directory files to find drift. No Drupal container required.',
+    description: 'Compare active database config table against sync directory files to find drift. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => SharedArgsSchema::merge([
@@ -236,7 +236,7 @@ $container->set(AnalyzeConfigImpact::class, $analyzeConfigImpact);
 $builder->addTool(
     handler: [AnalyzeConfigImpact::class, 'execute'],
     name: 'analyze_config_impact',
-    description: 'Evaluate deployment risk and impact of config changes via SQL diff. No Drupal container required.',
+    description: 'Evaluate deployment risk and impact of config changes via SQL diff. Requires: database reachable. Does not require Drupal to bootstrap.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
@@ -251,7 +251,7 @@ $container->set(SummarizeDeploymentRisk::class, $summarizeDeploymentRisk);
 $builder->addTool(
     handler: [SummarizeDeploymentRisk::class, 'execute'],
     name: 'summarize_deployment_risk',
-    description: 'Summarize overall risk based on configuration drift. No Drupal container required.'
+    description: 'Summarize overall risk based on configuration drift. Requires: database reachable. Does not require Drupal to bootstrap.'
 );
 
 $server = $builder->build();

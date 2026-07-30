@@ -35,7 +35,7 @@ The `roots/list` fallback covers IDE clients (Cursor, VS Code, and others) that 
 
 For local installation, you can point the command to `vendor/bin/drupal-mcp-config`. For global installation, `--project-root` is no longer required because IDE clients provide the workspace roots automatically, and terminal clients detect the root from the CWD.
 
-`DRUSH_OPTIONS_URI` and `DRUSH_URI` are forwarded to Drush as `--uri`.
+`DRUSH_OPTIONS_URI` and `DRUSH_URI` are optional and forwarded to Drush as `--uri`. Leave them unset unless you need them: `--uri` governs URL generation and multisite resolution, not bootstrap, so a wrong value does not fail loudly — it silently produces wrong absolute URLs. If you do set one, use the real URL of your local stack.
 
 ## Response format
 

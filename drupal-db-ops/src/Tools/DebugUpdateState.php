@@ -16,7 +16,7 @@ use Mcp\Server\RequestContext;
  * NOTE: This implementation intentionally does NOT call UpdateRegistry service
  * (which requires \Drupal container). Instead it reads raw key_value rows
  * and compares against hook numbers found in .install files via regex scan.
- * No Drupal container required.
+ * Requires: database reachable. Does not require Drupal to bootstrap.
  */
 class DebugUpdateState {
     private PdoAdapter $adapter;

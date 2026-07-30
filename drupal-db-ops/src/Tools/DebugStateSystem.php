@@ -12,7 +12,7 @@ use Mcp\Server\RequestContext;
  * SQL-only canonical implementation: reads the `key_value` table
  * collection='state' directly via PDO. This is the authoritative version;
  * drupal-ops has a mirrored Drush-based copy (note M1 in TOOLS_MANIFEST).
- * No Drupal container required.
+ * Requires: database reachable. Does not require Drupal to bootstrap.
  */
 class DebugStateSystem {
     private PdoAdapter $adapter;

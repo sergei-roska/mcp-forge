@@ -105,7 +105,7 @@ Terminal clients (like Codex CLI) will detect the project from the current worki
 }
 ```
 
-The six PHP servers resolve the root on the first tool call via: `PROJECT_ROOT` env, `--project-root`, the local vendor installation path, CWD ancestry, and finally the MCP client's workspace roots (`roots/list`). If a root cannot be detected, the tool returns a clean `ENV_NOT_READY` error instead of the server failing to start. `DRUPAL_ROOT` is inferred from `web/core`, `docroot/core`, or the project root. Drush-backed servers also accept `DRUSH_OPTIONS_URI` or `DRUSH_URI`. `drupal-browser` is independent of project-root detection and uses `ARTIFACTS_DIR` for screenshots.
+The six PHP servers resolve the root on the first tool call via: `PROJECT_ROOT` env, `--project-root`, the local vendor installation path, CWD ancestry, and finally the MCP client's workspace roots (`roots/list`). If a root cannot be detected, the tool returns a clean `ENV_NOT_READY` error instead of the server failing to start. `DRUPAL_ROOT` is inferred from `web/core`, `docroot/core`, or the project root. Drush-backed servers also accept an optional `DRUSH_OPTIONS_URI` or `DRUSH_URI`, forwarded as `--uri`; leave it unset unless you need it, since a wrong value affects URL generation without failing loudly. `drupal-browser` is independent of project-root detection and uses `ARTIFACTS_DIR` for screenshots.
 
 See each package README for the exact tool inputs, outputs, runtime prerequisites, and examples.
 

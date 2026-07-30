@@ -36,6 +36,17 @@ For local installation, you can point the command to `vendor/bin/drupal-mcp-db-o
 
 The adapter reads `DRUPAL_ROOT/sites/default/settings.php`, supports nested and legacy database arrays, and applies Drupal table prefixes. The database connection is lazy and opens on the first operation.
 
+### What must be running
+
+The database service must be reachable; Drupal does **not** need to bootstrap. That is the point of this server — it answers when Drupal is broken and `admin/reports/dblog` is unreachable. If the database itself is unreachable, tools return `DB_CONNECTION_FAILED`.
+
+Under Lando or DDEV, `settings.php` names the database by its in-container host, which the host machine cannot reach. The adapter detects the environment and rewrites the connection to the forwarded host port (`lando info --format json` / `ddev describe -j`). That lookup shells out once per server process, so the first tool call costs a few hundred milliseconds more than later ones; the connection is then cached.
+
+Two limits worth knowing:
+
+- **Multisite is not supported.** The credential path is fixed at `sites/default/settings.php`, so any other site directory fails with `settings.php not found`.
+- **The fatal that killed the site is usually not in `watchdog`.** A PHP fatal or WSOD before or during bootstrap never reaches dblog — it goes to the PHP error log. This server tells you what was happening *before* the site died, not what killed it. If dblog is uninstalled or logging is routed to syslog/monolog, the table does not exist and `debug_watchdog` returns `WATCHDOG_TABLE_MISSING` rather than an empty log.
+
 ## Response format
 
 Results contain ok, summary, data, counts, meta, and errors. meta.execution is pdo. Database failures are structured and the tools do not mutate the database.
@@ -46,7 +57,7 @@ Results contain ok, summary, data, counts, meta, and errors. meta.execution is p
 
 | Tool | Inputs | Output |
 |---|---|---|
-| debug_watchdog | wid, severity, type, query, since, until, uid, limit (50) | Watchdog records filtered by ID, severity, channel, message, time, or user. |
+| debug_watchdog | wid, severity, type, query, since, until, uid, limit (50) | Watchdog records filtered by ID, severity, channel, message, time, or user. `query` matches both the message template and its serialized variables, so class names and file paths are searchable. |
 | debug_queue_state | queue_name, include_claimed (false), include_failed_samples (false) | Queue sizes, claimed items, and optional failed/stale samples. |
 | debug_cron_state | include_recent_runs (false) | Cron timestamps, status, lock state, and optional recent run logs. |
 | debug_cache_state | bin, include_size_estimate (false), include_stale_samples (false) | Cache bins, counts, stale metrics, and optional CIDs. |

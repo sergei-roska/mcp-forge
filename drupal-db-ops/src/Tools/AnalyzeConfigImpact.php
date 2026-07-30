@@ -11,7 +11,7 @@ use Mcp\Server\RequestContext;
 /**
  * SQL-only config impact analyzer. Uses DiffActiveVsSync to determine what
  * changed and derives impact from config name patterns and key analysis.
- * No Drupal container required.
+ * Requires: database reachable. Does not require Drupal to bootstrap.
  */
 class AnalyzeConfigImpact {
     private PdoAdapter $adapter;

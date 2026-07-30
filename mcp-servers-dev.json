@@ -17,8 +17,7 @@
       ],
       "env": {
         "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
-        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web",
-        "DRUSH_OPTIONS_URI": "http://your-drupal-site.ddev.site"
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web"
       }
     },
     "drupal-content": {
@@ -28,8 +27,7 @@
       ],
       "env": {
         "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
-        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web",
-        "DRUSH_OPTIONS_URI": "http://your-drupal-site.ddev.site"
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web"
       }
     },
     "drupal-ops": {
@@ -39,8 +37,7 @@
       ],
       "env": {
         "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
-        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web",
-        "DRUSH_OPTIONS_URI": "http://your-drupal-site.ddev.site"
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web"
       }
     },
     "drupal-render": {
@@ -50,8 +47,7 @@
       ],
       "env": {
         "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
-        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web",
-        "DRUSH_OPTIONS_URI": "http://your-site.ddev.site"
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web"
       }
     },
     "drupal-db-ops": {

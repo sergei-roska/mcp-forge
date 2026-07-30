@@ -11,7 +11,7 @@ use Mcp\Server\RequestContext;
 /**
  * SQL-only health check aggregator. Composes results from individual SQL
  * reads without invoking any other Tool classes to avoid double-connection
- * overhead. No Drupal container required.
+ * overhead. Requires: database reachable. Does not require Drupal to bootstrap.
  */
 class DebugRuntimeHealth {
     private PdoAdapter $adapter;
