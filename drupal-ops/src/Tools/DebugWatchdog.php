@@ -8,6 +8,13 @@ use DrupalMcp\Ops\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Mcp\Server\RequestContext;
 
+/**
+ * Queries the `watchdog` table through a booted Drupal.
+ *
+ * There is deliberately no request_id filter: core's watchdog schema has no such
+ * column (checked against Drupal 10.6), so the parameter that used to be declared
+ * here could never be applied and silently returned unfiltered results.
+ */
 class DebugWatchdog {
     private DrushAdapter $adapter;
 
@@ -22,14 +29,12 @@ class DebugWatchdog {
         ?string $severity = null,
         #[Schema(description: "Filter by log type/channel")]
         ?string $type = null,
-        #[Schema(description: "Search string in message text")]
+        #[Schema(description: "Substring to match against the message template and its serialized variables (class names, file paths, exception text)")]
         ?string $query = null,
         #[Schema(description: "Return entries since this datetime (e.g. 2026-01-01 or -1 hour)")]
         ?string $since = null,
         #[Schema(description: "Return entries until this datetime")]
         ?string $until = null,
-        #[Schema(description: "Filter by request ID")]
-        ?string $request_id = null,
         #[Schema(description: "Filter by user ID")]
         ?int $uid = null,
         #[Schema(description: "Maximum number of entries to return")]
@@ -46,7 +51,6 @@ class DebugWatchdog {
             if ($query !== null) $params['query'] = $query;
             if ($since !== null) $params['since'] = $since;
             if ($until !== null) $params['until'] = $until;
-            if ($request_id !== null) $params['request_id'] = $request_id;
             if ($uid !== null) $params['uid'] = $uid;
             $params['limit'] = $limit ?? 50;
 
@@ -54,9 +58,17 @@ class DebugWatchdog {
 $query = \Drupal::database()->select('watchdog', 'w')
   ->fields('w', ['wid', 'uid', 'type', 'message', 'variables', 'severity', 'link', 'location', 'referer', 'hostname', 'timestamp']);
 if (isset($params['wid'])) $query->condition('wid', $params['wid']);
-if (!empty($params['severity'])) $query->condition('severity', $params['severity']);
+if (isset($params['severity'])) $query->condition('severity', (int) $params['severity']);
 if (!empty($params['type'])) $query->condition('type', $params['type']);
-if (!empty($params['query'])) $query->condition('message', '%' . \Drupal::database()->escapeLike($params['query']) . '%', 'LIKE');
+if (!empty($params['query'])) {
+  // `message` holds the untranslated template (e.g. "%type: @message in %function")
+  // while the class name, file path and exception text live in the serialized
+  // `variables` column. Matching only `message` misses the actual error text.
+  $like = '%' . \Drupal::database()->escapeLike($params['query']) . '%';
+  $query->condition($query->orConditionGroup()
+    ->condition('message', $like, 'LIKE')
+    ->condition('variables', $like, 'LIKE'));
+}
 if (!empty($params['since'])) { $since = strtotime($params['since']); if ($since !== false) $query->condition('timestamp', $since, '>='); }
 if (!empty($params['until'])) { $until = strtotime($params['until']); if ($until !== false) $query->condition('timestamp', $until, '<='); }
 if (isset($params['uid'])) $query->condition('uid', $params['uid']);
@@ -66,17 +78,33 @@ $results = [];
 try {
     $records = $query->execute();
     foreach ($records as $row) {
-        $vars = @unserialize($row->variables);
-        $message = $row->message;
-        if (is_array($vars)) $message = strip_tags(strtr($message, $vars));
-        $results[] = ['event_id' => (int)$row->wid, 'timestamp' => date('Y-m-d\TH:i:sP', $row->timestamp), 'severity' => (int)$row->severity, 'type' => (string)$row->type, 'message' => $message];
+        // Return the template and the raw serialized variables untouched. The
+        // interpolation happens on the server side through Envelope::safeTranslate(),
+        // so both this server and drupal-db-ops share one hardened code path.
+        $results[] = ['event_id' => (int)$row->wid, 'timestamp' => date('Y-m-d\TH:i:sP', $row->timestamp), 'severity' => (int)$row->severity, 'type' => (string)$row->type, 'message' => (string)$row->message, 'variables' => (string)$row->variables];
     }
 } catch (\Exception $e) { return ['error' => 'watchdog query failed', 'details' => $e->getMessage()]; }
 return $results;
 PHP;
 
             $res = $this->adapter->evaluate($php, $params);
-            $items = is_array($res) && !isset($res['error']) ? $res : [];
+            $rows = is_array($res) && !isset($res['error']) ? $res : [];
+
+            $items = [];
+            foreach ($rows as $row) {
+                // Unserializing here means Drupal's classes are absent, so a value
+                // whose class was removed arrives as __PHP_Incomplete_Class — the
+                // case safeTranslate() exists to survive. A bare strtr() would raise
+                // a TypeError on exactly the broken sites this tool is used on.
+                $vars = @unserialize((string) ($row['variables'] ?? ''));
+                $items[] = [
+                    'event_id'  => (int) ($row['event_id'] ?? 0),
+                    'timestamp' => (string) ($row['timestamp'] ?? ''),
+                    'severity'  => (int) ($row['severity'] ?? 0),
+                    'type'      => (string) ($row['type'] ?? ''),
+                    'message'   => Envelope::safeTranslate((string) ($row['message'] ?? ''), $vars),
+                ];
+            }
 
             return Envelope::ok(
                 "Found " . count($items) . " watchdog entries.",

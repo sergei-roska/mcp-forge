@@ -2,6 +2,8 @@
 
 namespace DrupalMcp\DbOps\Support;
 
+use DrupalMcp\SharedArgs\ToolClock;
+
 class Envelope {
     public static function ok(string $summary, array $data = [], array $counts = [], array $meta = []): array {
         return [
@@ -17,7 +19,7 @@ class Envelope {
                 'server'    => 'drupal-db-ops',
                 'tool'      => 'unknown',
                 'execution' => 'pdo',
-                'elapsed_ms' => 0
+                'elapsed_ms' => ToolClock::elapsedMs()
             ], $meta),
             'errors' => []
         ];
@@ -37,7 +39,7 @@ class Envelope {
                 'server'    => 'drupal-db-ops',
                 'tool'      => 'unknown',
                 'execution' => 'pdo',
-                'elapsed_ms' => 0
+                'elapsed_ms' => ToolClock::elapsedMs()
             ], $meta),
             'errors'  => [
                 [
@@ -72,5 +74,26 @@ class Envelope {
             }
         }
         return strip_tags(strtr($message, $safeVars));
+    }
+
+    /**
+     * Whether a failure is "this table does not exist" rather than a real error.
+     *
+     * The `watchdog` table is absent whenever dblog is uninstalled or logging is
+     * routed to syslog/monolog. That is a configuration fact, not a fault, and it
+     * must not be reported as an empty log — nor as an opaque internal error.
+     */
+    public static function isMissingTable(\Throwable $e): bool {
+        // MySQL 1146 / SQLSTATE 42S02, PostgreSQL SQLSTATE 42P01.
+        if (in_array((string) $e->getCode(), ['42S02', '42P01', '1146'], true)) {
+            return true;
+        }
+
+        $message = $e->getMessage();
+
+        // Message fallbacks must stay table-specific. A bare "does not exist" also
+        // matches PostgreSQL's missing-*column* error (42703), which is a real fault.
+        return str_contains($message, 'Base table or view not found')
+            || (str_contains($message, 'relation') && str_contains($message, 'does not exist'));
     }
 }

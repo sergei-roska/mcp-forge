@@ -10,7 +10,7 @@ use Mcp\Server\RequestContext;
 
 /**
  * SQL-only implementation: reads cron state from `key_value` (collection=state)
- * and `semaphore` tables. No Drupal container required.
+ * and `semaphore` tables. Requires: database reachable. Does not require Drupal to bootstrap.
  *
  * key_value row: collection='state', name='system.cron_last', value=serialized timestamp
  * semaphore row: name='cron' — present when cron lock is held
@@ -84,15 +84,26 @@ class DebugCronState {
                     }
                     $data['recent_runs'] = $recentRuns;
                 } catch (\Exception $e) {
-                    $data['recent_runs'] = [];
+                    // An empty array would read as "cron has never logged a run".
+                    // Null plus a reason distinguishes unreadable from empty.
+                    $data['recent_runs'] = null;
+                    $data['recent_runs_unavailable'] = Envelope::isMissingTable($e)
+                        ? 'watchdog table not found — dblog is probably not installed'
+                        : $e->getMessage();
+                    $recentRunsUnavailable = true;
                 }
+            }
+
+            $meta = ['tool' => 'debug_cron_state'];
+            if (!empty($recentRunsUnavailable)) {
+                $meta['degraded'] = true;
             }
 
             return Envelope::ok(
                 "Cron status: $status",
                 [$data],
                 ['returned' => 1, 'total' => 1],
-                ['tool' => 'debug_cron_state']
+                $meta
             );
         } catch (AdapterException $e) {
             return Envelope::error('DB_CONNECTION_FAILED', $e->getMessage(), 'Verify PROJECT_ROOT and settings.php are correct', [

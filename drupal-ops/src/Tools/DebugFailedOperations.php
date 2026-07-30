@@ -37,6 +37,9 @@ $domains = $params['domains'] ?? ['watchdog', 'queues', 'updates', 'cron'];
 $severity_threshold = $params['severity_threshold'] ?? 3;
 $since_ts = !empty($params['since']) ? strtotime($params['since']) : null;
 $failures = [];
+// A domain that errors out must be reported as unscanned, not silently omitted:
+// otherwise "0 failures" is indistinguishable from "nothing could be checked".
+$unavailable = [];
 if (in_array('watchdog', $domains)) {
     $q = \Drupal::database()->select('watchdog', 'w')->fields('w', ['wid', 'type', 'message', 'variables', 'severity', 'timestamp']);
     $q->condition('severity', $severity_threshold, '<=');
@@ -44,11 +47,10 @@ if (in_array('watchdog', $domains)) {
     $q->orderBy('wid', 'DESC')->range(0, 20);
     try {
         foreach ($q->execute() as $row) {
-            $vars = @unserialize($row->variables);
-            $msg = is_array($vars) ? strip_tags(strtr($row->message, $vars)) : $row->message;
-            $failures[] = ['domain' => 'watchdog', 'timestamp' => date('Y-m-d\TH:i:sP', $row->timestamp), 'message' => $msg, 'type' => $row->type];
+            // Interpolated server-side via Envelope::safeTranslate(); see DebugWatchdog.
+            $failures[] = ['domain' => 'watchdog', 'timestamp' => date('Y-m-d\TH:i:sP', $row->timestamp), 'message' => (string)$row->message, 'variables' => (string)$row->variables, 'type' => $row->type];
         }
-    } catch (\Exception $e) {}
+    } catch (\Exception $e) { $unavailable[] = ['domain' => 'watchdog', 'error' => $e->getMessage()]; }
 }
 if (in_array('updates', $domains)) {
     try {
@@ -66,7 +68,7 @@ if (in_array('updates', $domains)) {
         if (class_exists('\Drupal\Core\Entity\EntityDefinitionUpdateManager') && !empty(\Drupal::entityDefinitionUpdateManager()->getChangeSummary())) {
             $failures[] = ['domain' => 'updates', 'message' => 'Pending entity updates detected.'];
         }
-    } catch (\Exception $e) {}
+    } catch (\Exception $e) { $unavailable[] = ['domain' => 'updates', 'error' => $e->getMessage()]; }
 }
 if (in_array('cron', $domains)) {
     $last_run = \Drupal::state()->get('system.cron_last');
@@ -85,19 +87,40 @@ if (in_array('queues', $domains)) {
                 $failures[] = ['domain' => 'queues', 'message' => 'Queue ' . $row->queue_name . ' has items older than 24 hours.'];
             }
         }
-    } catch (\Exception $e) {}
+    } catch (\Exception $e) { $unavailable[] = ['domain' => 'queues', 'error' => $e->getMessage()]; }
 }
-return ['total_failures' => count($failures), 'failures' => $failures];
+return ['total_failures' => count($failures), 'failures' => $failures, 'unavailable_domains' => $unavailable];
 PHP;
 
             $res = $this->adapter->evaluate($php, $params);
             $totalFailures = $res['total_failures'] ?? 0;
+            $unavailable = $res['unavailable_domains'] ?? [];
+
+            // Interpolate watchdog templates here rather than inside the snippet, so
+            // the hardened safeTranslate() handles values whose classes are gone.
+            foreach ($res['failures'] ?? [] as $i => $failure) {
+                if (!array_key_exists('variables', $failure)) {
+                    continue;
+                }
+                $vars = @unserialize((string) $failure['variables']);
+                $res['failures'][$i]['message'] = Envelope::safeTranslate((string) ($failure['message'] ?? ''), $vars);
+                unset($res['failures'][$i]['variables']);
+            }
+
+            $summary = "Found $totalFailures failure(s) across scanned domains.";
+            $meta = ['tool' => 'debug_failed_operations'];
+            if (!empty($unavailable)) {
+                // Without this, a scan in which every domain errored still reads
+                // as a clean "0 failures" result.
+                $summary .= ' Not scanned: ' . implode(', ', array_column($unavailable, 'domain')) . '.';
+                $meta['degraded'] = true;
+            }
 
             return Envelope::ok(
-                "Found $totalFailures failure(s) across scanned domains.",
+                $summary,
                 [$res],
                 ['returned' => 1, 'total' => 1],
-                ['tool' => 'debug_failed_operations']
+                $meta
             );
         } catch (AdapterException $e) {
             return Envelope::error('DRUPAL_BOOTSTRAP_FAILED', $e->getMessage(), 'Make sure your local site is running and bootstrapped', [

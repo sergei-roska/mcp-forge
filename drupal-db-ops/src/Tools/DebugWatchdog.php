@@ -10,7 +10,7 @@ use Mcp\Server\RequestContext;
 
 /**
  * SQL-only implementation: queries the `watchdog` table directly via PDO.
- * No Drupal container required.
+ * Requires: database reachable. Does not require Drupal to bootstrap.
  */
 class DebugWatchdog {
     private PdoAdapter $adapter;
@@ -26,7 +26,7 @@ class DebugWatchdog {
         ?string $severity = null,
         #[Schema(description: "Filter by log type/channel.")]
         ?string $type = null,
-        #[Schema(description: "Substring search for message text.")]
+        #[Schema(description: "Substring to match against the message template and its serialized variables (class names, file paths, exception text).")]
         ?string $query = null,
         #[Schema(description: "Filter entries since datetime (e.g., -1 hour, 2026-01-01).")]
         ?string $since = null,
@@ -44,46 +44,15 @@ class DebugWatchdog {
             $pdo   = $this->adapter->getPdo();
             $table = $this->adapter->table('watchdog');
 
-            $sql    = "SELECT wid, uid, type, message, variables, severity, link, location, hostname, timestamp FROM $table WHERE 1=1";
-            $params = [];
-
-            if ($wid !== null) {
-                $sql .= " AND wid = :wid";
-                $params[':wid'] = $wid;
-            }
-            if ($severity !== null) {
-                $sql .= " AND severity = :severity";
-                $params[':severity'] = (int) $severity;
-            }
-            if ($type !== null) {
-                $sql .= " AND type = :type";
-                $params[':type'] = $type;
-            }
-            if ($query !== null) {
-                $sql .= " AND message LIKE :query";
-                $params[':query'] = '%' . $query . '%';
-            }
-            if ($since !== null) {
-                $ts = strtotime($since);
-                if ($ts !== false) {
-                    $sql .= " AND timestamp >= :since";
-                    $params[':since'] = $ts;
-                }
-            }
-            if ($until !== null) {
-                $ts = strtotime($until);
-                if ($ts !== false) {
-                    $sql .= " AND timestamp <= :until";
-                    $params[':until'] = $ts;
-                }
-            }
-            if ($uid !== null) {
-                $sql .= " AND uid = :uid";
-                $params[':uid'] = $uid;
-            }
-
-            $limitVal = max(1, min(500, $limit ?? 50));
-            $sql .= " ORDER BY wid DESC LIMIT $limitVal";
+            [$sql, $params] = $this->buildQuery($table, [
+                'wid'      => $wid,
+                'severity' => $severity,
+                'type'     => $type,
+                'query'    => $query,
+                'since'    => $since,
+                'until'    => $until,
+                'uid'      => $uid,
+            ], $limit);
 
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
@@ -113,9 +82,79 @@ class DebugWatchdog {
                 'tool' => 'debug_watchdog'
             ]);
         } catch (\Exception $e) {
+            if (Envelope::isMissingTable($e)) {
+                // Distinct from a genuine error: there is no log to read, because
+                // Drupal is not writing one to the database.
+                return Envelope::error('WATCHDOG_TABLE_MISSING', 'The watchdog table does not exist: ' . $e->getMessage(), 'The dblog module is probably not installed, or logging is routed to syslog/monolog — check the PHP error log and the site log files instead', [
+                    'tool' => 'debug_watchdog'
+                ]);
+            }
+
             return Envelope::error('UNEXPECTED_ERROR', $e->getMessage(), 'Check server logs for details', [
                 'tool' => 'debug_watchdog'
             ]);
         }
+    }
+
+    /**
+     * Build the SELECT and its bound parameters from the supplied filters.
+     *
+     * Extracted so the filter logic can be asserted without a live database —
+     * see tests/unit_watchdog_sql.php.
+     *
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    private function buildQuery(string $table, array $filters, ?int $limit): array {
+        $sql    = "SELECT wid, uid, type, message, variables, severity, link, location, hostname, timestamp FROM $table WHERE 1=1";
+        $params = [];
+
+        // Compared with !== null, never !empty(): severity 0 is Emergency, the most
+        // severe level there is, and must not be treated as "no filter given".
+        if ($filters['wid'] !== null) {
+            $sql .= " AND wid = :wid";
+            $params[':wid'] = $filters['wid'];
+        }
+        if ($filters['severity'] !== null) {
+            $sql .= " AND severity = :severity";
+            $params[':severity'] = (int) $filters['severity'];
+        }
+        if ($filters['type'] !== null) {
+            $sql .= " AND type = :type";
+            $params[':type'] = $filters['type'];
+        }
+        if ($filters['query'] !== null) {
+            // `message` holds the untranslated template (e.g. "%type: @message in
+            // %function") while the class name, file path and exception text live in
+            // the serialized `variables` column. Matching only `message` misses the
+            // actual error text — the common case when triaging a crash.
+            $sql .= " AND (message LIKE :query_message OR variables LIKE :query_variables)";
+            $params[':query_message']   = '%' . $filters['query'] . '%';
+            $params[':query_variables'] = '%' . $filters['query'] . '%';
+        }
+        if ($filters['since'] !== null) {
+            $ts = strtotime($filters['since']);
+            if ($ts !== false) {
+                $sql .= " AND timestamp >= :since";
+                $params[':since'] = $ts;
+            }
+        }
+        if ($filters['until'] !== null) {
+            $ts = strtotime($filters['until']);
+            if ($ts !== false) {
+                $sql .= " AND timestamp <= :until";
+                $params[':until'] = $ts;
+            }
+        }
+        if ($filters['uid'] !== null) {
+            $sql .= " AND uid = :uid";
+            $params[':uid'] = $filters['uid'];
+        }
+
+        // Clamped to an integer before interpolation — never bound, because MySQL
+        // does not accept a placeholder in LIMIT under emulated prepares.
+        $limitVal = max(1, min(500, $limit ?? 50));
+        $sql .= " ORDER BY wid DESC LIMIT $limitVal";
+
+        return [$sql, $params];
     }
 }

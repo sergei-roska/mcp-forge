@@ -41,17 +41,16 @@ $container->set(DebugWatchdog::class, $debugWatchdog);
 $builder->addTool(
     handler: [DebugWatchdog::class, 'execute'],
     name: 'debug_watchdog',
-    description: 'Query Drupal watchdog (dblog) entries by severity, type, message text, time range, request ID, or user. Use to trace specific errors or audit recent activity.',
+    description: 'Query Drupal watchdog (dblog) entries by severity, type, message text, time range, or user. Use to trace specific errors or audit recent activity.',
     inputSchema: [
         'type' => 'object',
         'properties' => [
             'wid'        => ['type' => 'integer', 'description' => 'Fetch a single entry by watchdog ID.'],
             'severity'   => ['type' => 'string', 'description' => 'Numeric severity filter: 0=Emergency, 3=Error, 4=Warning, 7=Debug.'],
             'type'       => ['type' => 'string', 'description' => 'Log channel/type (e.g. php, cron, system).'],
-            'query'      => ['type' => 'string', 'description' => 'Substring to match against message text.'],
+            'query'      => ['type' => 'string', 'description' => 'Substring matched against the message template and its serialized variables (class names, file paths, exception text).'],
             'since'      => ['type' => 'string', 'description' => 'Start of time window. Accepts ISO datetime or relative (e.g. -1 hour, -24 hours).'],
             'until'      => ['type' => 'string', 'description' => 'End of time window. Same format as since.'],
-            'request_id' => ['type' => 'string', 'description' => 'Filter to entries from a specific request ID.'],
             'uid'        => ['type' => 'integer', 'description' => 'Filter to entries from a specific user ID.'],
             'limit'      => ['type' => 'integer', 'default' => 50, 'description' => 'Max entries to return.'],
         ]

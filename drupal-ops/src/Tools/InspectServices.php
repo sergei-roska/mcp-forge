@@ -44,7 +44,11 @@ if ($query_str && $container->has($query_str)) {
 $results = [];
 foreach (array_values($ids) as $id) {
     $class = 'unknown';
-    if ($container->has($id)) { try { $class = get_class($container->get($id)); } catch (\Exception $e) {} }
+    // \Throwable, not \Exception: instantiating a service can raise an \Error
+    // (missing class, bad type, failed dependency), which \Exception does not catch.
+    // Uncaught, it killed the whole Drush process, so one unhealthy service among
+    // hundreds made this tool fail outright rather than report the rest.
+    if ($container->has($id)) { try { $class = get_class($container->get($id)); } catch (\Throwable $e) { $class = 'uninstantiable: ' . $e->getMessage(); } }
     $results[] = ['id' => $id, 'class' => $class];
 }
 $total = count($results);
