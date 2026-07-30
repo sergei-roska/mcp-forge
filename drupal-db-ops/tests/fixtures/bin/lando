@@ -1,0 +1,56 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Mock `lando` for PdoAdapter tests.
+ *
+ * Reproduces the shape of `lando info --format json` that resolveDynamicPort()
+ * parses, including the external port forwarding that makes the database
+ * reachable from the host. The scenario is switched with MOCK_LANDO_CASE.
+ */
+
+$args = $argv;
+array_shift($args);
+
+if (empty($args) || $args[0] === 'version') {
+    echo "v3.6.4\n";
+    exit(0);
+}
+
+if ($args[0] !== 'info') {
+    exit(0);
+}
+
+$case = getenv('MOCK_LANDO_CASE') ?: 'forwarded';
+
+$database = match ($case) {
+    // Port published on the host — the normal running-Lando case.
+    'forwarded' => [
+        'service' => 'database',
+        'internal_connection' => ['host' => 'database', 'port' => '3306'],
+        'external_connection' => ['host' => '127.0.0.1', 'port' => '32773'],
+    ],
+    // Lando reports a wildcard bind address, which PDO cannot connect to.
+    'wildcard' => [
+        'service' => 'database',
+        'internal_connection' => ['host' => 'database', 'port' => '3306'],
+        'external_connection' => ['host' => '0.0.0.0', 'port' => '32773'],
+    ],
+    // Service is up but its port is not published to the host.
+    'not_forwarded' => [
+        'service' => 'database',
+        'internal_connection' => ['host' => 'database', 'port' => '3306'],
+        'external_connection' => ['host' => '127.0.0.1', 'port' => 'not forwarded'],
+    ],
+    // No database service at all in the output.
+    'absent' => null,
+};
+
+$info = [
+    ['service' => 'appserver', 'urls' => ['https://fixture.lndo.site'], 'type' => 'drupal-php'],
+];
+if ($database !== null) {
+    $info[] = $database;
+}
+
+echo json_encode($info);

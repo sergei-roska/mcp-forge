@@ -18,6 +18,7 @@ class PdoAdapter {
 
     private ?\PDO $pdo = null;
     private array $dbInfo = [];
+    private ?string $environment = null;
 
     public function __construct(?string $projectRoot = null, ?string $drupalRoot = null, ?array $argv = null, ?string $entryPoint = null) {
         $this->initLazyRoots($projectRoot, $drupalRoot, $argv, $entryPoint);
@@ -53,6 +54,72 @@ class PdoAdapter {
         return $this->dbInfo;
     }
 
+    private function detectEnvironment(): string {
+        if ($this->environment !== null) {
+            return $this->environment;
+        }
+
+        if (file_exists($this->projectRoot . '/.lando.yml')) {
+            $output = shell_exec('cd ' . escapeshellarg($this->projectRoot) . ' && lando version 2>/dev/null');
+            if ($output !== null && trim($output) !== '') {
+                $this->environment = 'lando';
+                return 'lando';
+            }
+        }
+
+        if (is_dir($this->projectRoot . '/.ddev')) {
+            $output = shell_exec('cd ' . escapeshellarg($this->projectRoot) . ' && ddev --version 2>/dev/null');
+            if ($output !== null && trim($output) !== '') {
+                $this->environment = 'ddev';
+                return 'ddev';
+            }
+        }
+
+        $this->environment = 'local';
+        return 'local';
+    }
+
+    private function resolveDynamicPort(array $db): array {
+        $host = $db['host'] ?? '127.0.0.1';
+        if ($host === '127.0.0.1' || $host === 'localhost') {
+            return $db;
+        }
+
+        $env = $this->detectEnvironment();
+
+        if ($env === 'lando') {
+            $output = shell_exec('cd ' . escapeshellarg($this->projectRoot) . ' && lando info --format json 2>/dev/null');
+            if ($output) {
+                $info = json_decode($output, true);
+                if (is_array($info)) {
+                    foreach ($info as $service) {
+                        if (($service['service'] ?? '') === 'database' || ($service['internal_connection']['host'] ?? '') === $host) {
+                            if (isset($service['external_connection']['host']) && isset($service['external_connection']['port'])) {
+                                if ($service['external_connection']['port'] !== 'not forwarded') {
+                                    $db['host'] = $service['external_connection']['host'];
+                                    if ($db['host'] === '0.0.0.0') $db['host'] = '127.0.0.1';
+                                    $db['port'] = $service['external_connection']['port'];
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        } elseif ($env === 'ddev') {
+            $output = shell_exec('cd ' . escapeshellarg($this->projectRoot) . ' && ddev describe -j 2>/dev/null');
+            if ($output) {
+                $info = json_decode($output, true);
+                if (is_array($info) && isset($info['raw']['dbinfo']['published_port'])) {
+                    $db['host'] = '127.0.0.1';
+                    $db['port'] = $info['raw']['dbinfo']['published_port'];
+                }
+            }
+        }
+
+        return $db;
+    }
+
     /**
      * Parse Drupal settings.php to extract $databases credentials.
      *
@@ -73,16 +140,21 @@ class PdoAdapter {
         $config    = [];
         $config_directories = [];
 
-        // Suppress output during include
+        // Suppress output during include. The buffer is discarded in `finally` and
+        // nowhere else: cleaning it in the catch as well left the second call with no
+        // buffer to delete, and the resulting PHP notice was written to stdout — the
+        // same stream the MCP protocol uses. It surfaced only on a settings.php that
+        // throws, which is this server's whole reason to exist.
         ob_start();
         try {
             // phpcs:ignore
             include $settingsFile;
         } catch (\Throwable $e) {
+            // Expected: a broken settings.php, or one including files that are absent.
+            // Credentials set before the failure are still usable.
+        } finally {
             ob_end_clean();
-            // Not fatal — settings.php may include other files that don't exist
         }
-        ob_end_clean();
 
         if (empty($databases)) {
             throw new AdapterException("No \$databases found in settings.php — ensure the file defines database credentials.");
@@ -93,6 +165,8 @@ class PdoAdapter {
         if (!is_array($db) || empty($db['driver'])) {
             throw new AdapterException("Could not parse database connection info from settings.php.");
         }
+
+        $db = $this->resolveDynamicPort($db);
 
         $this->dbInfo = $db;
         return $db;
