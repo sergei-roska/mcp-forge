@@ -135,6 +135,8 @@ class FileAdapter {
             } elseif ($node instanceof \PhpParser\Node\Stmt\Class_) {
                 if ($node->name === null) continue;
                 $className = $node->name->toString();
+                // NameResolver populates namespacedName with the FQCN.
+                $fqcn = isset($node->namespacedName) ? $node->namespacedName->toString() : $className;
                 $type = null;
                 $baseClass = '';
                 
@@ -167,6 +169,7 @@ class FileAdapter {
                 if ($type) {
                     $symbols[] = [
                         'name' => $className,
+                        'fqcn' => $fqcn,
                         'type' => $type,
                         'file' => $relativePath,
                         'absolute_path' => $absolutePath,

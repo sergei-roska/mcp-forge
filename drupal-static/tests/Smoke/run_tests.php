@@ -88,6 +88,25 @@ $tests = [
         assertCount($res['data'], 1);
         assertEqual($res['data'][0]['controller'], 'Drupal\test_module\Controller\TestController');
         assertEqual($res['data'][0]['method'], 'hello');
+        assertEqual($res['data'][0]['ambiguous'], false);
+        if (!str_contains($res['data'][0]['file_path'], '/test_module/src/Controller/TestController.php')) {
+            throw new \Exception("Expected test_module TestController path, got " . $res['data'][0]['file_path']);
+        }
+
+        // Short-name collision: SettingsForm exists in test_module and other_module.
+        // FQCN/PSR-4 resolution must pick the correct module file.
+        $resSettings = $tool->execute(route_name: 'test_module.settings');
+        assertOk($resSettings);
+        assertCount($resSettings['data'], 1);
+        assertEqual($resSettings['data'][0]['controller'], 'Drupal\test_module\Form\SettingsForm');
+        assertEqual($resSettings['data'][0]['method'], 'buildForm');
+        assertEqual($resSettings['data'][0]['ambiguous'], false);
+        if (!str_contains($resSettings['data'][0]['file_path'], '/test_module/src/Form/SettingsForm.php')) {
+            throw new \Exception("Expected test_module SettingsForm path, got " . $resSettings['data'][0]['file_path']);
+        }
+        if (str_contains($resSettings['data'][0]['file_path'], '/other_module/')) {
+            throw new \Exception("Incorrectly resolved colliding SettingsForm to other_module");
+        }
         return true;
     },
     'find_preprocess_functions' => function(FileAdapter $adapter) {

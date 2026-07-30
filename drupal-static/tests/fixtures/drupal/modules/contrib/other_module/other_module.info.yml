@@ -1,0 +1,5 @@
+name: Other Module
+type: module
+description: 'Fixture module used to collide SettingsForm short class names.'
+core_version_requirement: ^10 || ^11
+package: Testing

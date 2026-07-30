@@ -4,6 +4,7 @@ namespace DrupalMcp\Static\Tools;
 
 use DrupalMcp\Static\Adapter\FileAdapter;
 use DrupalMcp\Static\Adapter\AdapterException;
+use DrupalMcp\Static\Support\ClassPathResolver;
 use DrupalMcp\Static\Support\Envelope;
 use Mcp\Attribute\Schema;
 use Mcp\Server\RequestContext;
@@ -88,27 +89,31 @@ class FindControllerHandlers {
                 if (empty($method)) {
                     $method = '__invoke';
                 }
-                
-                // Find matching class symbol
-                $classParts = explode('\\', $controllerClass);
-                $shortName = end($classParts);
-                
-                $fileMatch = null;
-                foreach ($symbols as $s) {
-                    if (in_array($s['type'], ['controller', 'form']) && $s['name'] === $shortName) {
-                        $fileMatch = $s;
-                        break;
-                    }
-                }
-                
-                $results[] = [
+
+                $resolved = ClassPathResolver::resolve(
+                    $controllerClass,
+                    $symbols,
+                    $r['is_form'] ? ['form'] : ['controller', 'form']
+                );
+
+                $entry = [
                     'route_name' => $r['route_name'],
                     'path' => $r['path'],
-                    'controller' => $controllerClass,
+                    'controller' => ltrim($controllerClass, '\\'),
                     'method' => $method,
-                    'file_path' => $fileMatch ? $fileMatch['file'] : 'unknown (static lookup failed)',
-                    'confidence' => $fileMatch ? 0.9 : 0.4,
+                    'file_path' => $resolved['file_path']
+                        ?? ($resolved['ambiguous']
+                            ? 'unknown (ambiguous class name; see candidates)'
+                            : 'unknown (static lookup failed)'),
+                    'confidence' => $resolved['confidence'],
+                    'ambiguous' => $resolved['ambiguous'],
                 ];
+
+                if ($resolved['candidates'] !== []) {
+                    $entry['candidates'] = $resolved['candidates'];
+                }
+                
+                $results[] = $entry;
             }
             
             return Envelope::ok("Located " . count($results) . " route-to-controller mappings.", $results, [], [

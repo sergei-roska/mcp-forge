@@ -144,6 +144,20 @@ $tests = [
             throw new \Exception("Expected to find test_module.test_route controller handler.");
         }
         echo "  [PASS] Found test_module.test_route controller handler.\n";
+
+        $resSettings = $tool->execute(route_name: 'test_module.settings');
+        assertEnvelope($resSettings, 'find_controller_handlers');
+        if (count($resSettings['data']) !== 1) {
+            throw new \Exception("Expected one settings route mapping.");
+        }
+        $filePath = $resSettings['data'][0]['file_path'] ?? '';
+        if (!str_contains($filePath, '/test_module/src/Form/SettingsForm.php')) {
+            throw new \Exception("Expected PSR-4 resolved test_module SettingsForm, got: $filePath");
+        }
+        if (str_contains($filePath, '/other_module/')) {
+            throw new \Exception("Short-name collision incorrectly resolved to other_module.");
+        }
+        echo "  [PASS] Resolved SettingsForm FQCN without short-name collision.\n";
     },
 
     'find_preprocess_functions' => function() use ($adapter) {

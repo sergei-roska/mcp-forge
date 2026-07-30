@@ -49,7 +49,7 @@ All tools return arrays or summary records in data. Pagination and truncation ar
 | find_event_subscribers | optional event_name | Subscriber classes, events, files, and modules. |
 | find_plugin_classes | optional plugin_type and plugin_id | Plugin classes, IDs, types, files, and modules. |
 | find_form_classes | required class_name | Matching form class, base class, file, and routes using it. |
-| find_controller_handlers | optional route_name and path | Routing definitions mapped to controllers or form classes. |
+| find_controller_handlers | optional route_name and path | Routing definitions mapped to controllers or form classes. Resolves `_form` / `_controller` FQCNs via Drupal PSR-4 (`Drupal\{module}\…` → `{module}/src/…`). On ambiguity (no exact FQCN/PSR-4 match, or multiple high-confidence hits), returns ranked `candidates` instead of guessing by short class name. |
 | find_preprocess_functions | optional hook and theme | Preprocess function names, files, lines, and owners. |
 | find_drush_commands | optional command_name | Drush command names, provider classes, and files. |
 | trace_runtime_to_code | domain, identifier; optional secondary_identifier and limit (5) | Ranked code locations. domain is route, service, hook, preprocess, plugin, form_class, or entity_bundle. |
