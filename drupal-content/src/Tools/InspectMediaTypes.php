@@ -76,6 +76,10 @@ PHP;
             return Envelope::error('DRUPAL_BOOTSTRAP_FAILED', $e->getMessage(), 'Make sure your local site is running and bootstrapped', [
                 'tool' => 'inspect_media_types'
             ]);
+        } catch (\Exception $e) {
+            return Envelope::error('UNEXPECTED_ERROR', $e->getMessage(), 'Check server logs for details', [
+                'tool' => 'inspect_media_types'
+            ]);
         }
     }
 }
