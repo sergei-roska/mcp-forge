@@ -54,6 +54,10 @@ trait LazyProjectRoots {
      * call; ignored after the root has been resolved.
      */
     public function setRequestContext(?object $context): void {
+        // Every tool calls this first, which makes it the one reliable per-call entry
+        // point for timing. See ToolClock for why the context decides the restart.
+        ToolClock::start($context);
+
         if ($context !== null && $this->projectRoot === null) {
             $this->requestContext = $context;
         }

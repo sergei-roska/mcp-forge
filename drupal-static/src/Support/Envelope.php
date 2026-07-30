@@ -2,6 +2,8 @@
 
 namespace DrupalMcp\Static\Support;
 
+use DrupalMcp\SharedArgs\ToolClock;
+
 class Envelope {
     public static function ok(string $summary, array $data = [], array $counts = [], array $meta = []): array {
         return [
@@ -17,7 +19,7 @@ class Envelope {
                 'server' => 'drupal-static',
                 'tool' => 'unknown',
                 'execution' => 'none',
-                'elapsed_ms' => 0
+                'elapsed_ms' => ToolClock::elapsedMs()
             ], $meta),
             'errors' => []
         ];
@@ -37,7 +39,7 @@ class Envelope {
                 'server' => 'drupal-static',
                 'tool' => 'unknown',
                 'execution' => 'none',
-                'elapsed_ms' => 0
+                'elapsed_ms' => ToolClock::elapsedMs()
             ], $meta),
             'errors' => [
                 [

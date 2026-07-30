@@ -2,6 +2,7 @@
 
 namespace DrupalMcp\Content\Adapter;
 
+use DrupalMcp\SharedArgs\DrushOutput;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use DrupalMcp\SharedArgs\LazyProjectRoots;
@@ -125,8 +126,13 @@ PHP;
                 throw new AdapterException("Empty output from Drush. Stderr: " . trim($stderr));
             }
 
-            $result = json_decode($output, true);
-            if (json_last_error() !== JSON_ERROR_NONE) {
+            // Local dev wrappers append housekeeping lines to stdout — notably
+            // "Going to remove <container>" when lando ran the command in a one-off
+            // container. Decode the JSON span, not the whole stream, or a successful
+            // answer gets reported as a bootstrap failure. See DrushOutput.
+            $payload = DrushOutput::extractJson($output);
+            $result  = $payload === null ? null : json_decode($payload, true);
+            if ($payload === null || json_last_error() !== JSON_ERROR_NONE) {
                 throw new AdapterException("Failed to decode JSON from Drush: " . json_last_error_msg() . "\nRaw output: " . substr($output, 0, 500));
             }
 

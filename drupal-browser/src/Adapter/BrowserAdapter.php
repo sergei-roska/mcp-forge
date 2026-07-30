@@ -2,6 +2,8 @@
 
 namespace DrupalMcp\Browser\Adapter;
 
+use DrupalMcp\SharedArgs\ToolClock;
+
 class BrowserAdapter {
     private string $sidecarPath;
     private string $artifactsDir;
@@ -59,6 +61,10 @@ class BrowserAdapter {
      * Send one command to the sidecar and return the response data array.
      */
     public function command(string $action, array $params = []): array {
+        // This server's tools have no RequestContext to hook, but each of them issues
+        // exactly one command, so the round trip below is the whole cost of the call.
+        ToolClock::restart();
+
         $this->ensureSidecar();
 
         $id = uniqid('r', true);
