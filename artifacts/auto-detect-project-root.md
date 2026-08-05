@@ -21,9 +21,6 @@ There are 6 PHP-based MCP servers in this suite that require root-resolution upd
 5. **drupal-render** — [drupal-render/bin/server.php](file:///home/sr/Projects/Workspace/mcp-forge/drupal-render/bin/server.php)
 6. **drupal-db-ops** — [drupal-db-ops/bin/server.php](file:///home/sr/Projects/Workspace/mcp-forge/drupal-db-ops/bin/server.php)
 
-> [!NOTE]
-> `drupal-browser` ([drupal-browser/bin/server.php](file:///home/sr/Projects/Workspace/mcp-forge/drupal-browser/bin/server.php)) runs Playwright standalone. It does not reference `PROJECT_ROOT` or `DRUPAL_ROOT` in its runtime PHP adapter, but its documentation should be aligned to remove mentions of project-root env requirements.
-
 ---
 
 ## Resolution Strategy Specification
@@ -123,7 +120,6 @@ Update `README.md` files:
 * [drupal-ops/README.md](file:///home/sr/Projects/Workspace/mcp-forge/drupal-ops/README.md)
 * [drupal-render/README.md](file:///home/sr/Projects/Workspace/mcp-forge/drupal-render/README.md)
 * [drupal-db-ops/README.md](file:///home/sr/Projects/Workspace/mcp-forge/drupal-db-ops/README.md)
-* [drupal-browser/README.md](file:///home/sr/Projects/Workspace/mcp-forge/drupal-browser/README.md)
 
 Adjust the MCP client configuration examples in these READMEs to reflect the simplified setup:
 * Remove `"env": { "PROJECT_ROOT": ... }` blocks from local-installation examples.

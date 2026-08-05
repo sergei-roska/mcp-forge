@@ -1,0 +1,8 @@
+{
+    "name": "example/drupal-testing-fixture",
+    "description": "Fixture project for drupal-testing smoke tests.",
+    "license": "MIT",
+    "require-dev": {
+        "phpunit/phpunit": "^10.0"
+    }
+}

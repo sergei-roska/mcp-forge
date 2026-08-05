@@ -60,13 +60,15 @@
         "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web"
       }
     },
-    "drupal-browser": {
+    "drupal-testing": {
       "command": "php",
       "args": [
-        "/home/sr/Projects/Workspace/mcp-forge/drupal-browser/bin/server.php"
+        "/home/sr/Projects/Workspace/mcp-forge/drupal-testing/bin/server.php"
       ],
       "env": {
-        "ARTIFACTS_DIR": "/home/sr/Projects/Workspace/mcp-forge/drupal-browser/artifacts"
+        "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web",
+        "DRUPAL_TESTING_ARTIFACTS_DIR": "/absolute/path/to/your/drupal/project/.mcp-artifacts/drupal-testing"
       }
     }
   }

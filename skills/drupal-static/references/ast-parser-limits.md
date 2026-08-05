@@ -26,4 +26,4 @@ Understanding the boundaries of static analysis versus runtime execution in `dru
 
 - If a hook or route is generated dynamically, switch to runtime inspection (`drupal-ops`).
 - If you need active config values modified by `settings.local.php` or DB overrides, use `drupal-config`.
-- If you need rendered HTML or block output, use `drupal-render` or `drupal-browser`.
+- If you need rendered HTML or block output, use `drupal-render`.

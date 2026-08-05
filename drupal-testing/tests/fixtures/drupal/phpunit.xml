@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="vendor/autoload.php">
+    <testsuites>
+        <testsuite name="unit">
+            <directory>web/modules/custom/example/tests/src/Unit</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

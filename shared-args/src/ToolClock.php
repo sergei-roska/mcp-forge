@@ -32,7 +32,7 @@ class ToolClock {
      * Unconditionally restart the clock.
      *
      * For entry points that are known to be top-level but have no RequestContext to
-     * inspect — drupal-browser's adapter, whose tools issue one command each.
+     * inspect (adapters whose tools issue one command each).
      */
     public static function restart(): void {
         self::$startedAt = microtime(true);

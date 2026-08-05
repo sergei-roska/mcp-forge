@@ -13,14 +13,7 @@ This document details the CI/CD automation pipelines and code review specificati
   2. **`drupal-config`**: Calls `analyze_config_impact` and `summarize_deployment_risk` to evaluate the impact of modified YML files (e.g. field deletion causing data loss, split configuration conflicts, missing dependencies).
   3. **PR Feedback**: Automatically posts a detailed markdown report to the PR/MR with risk scores (LOW, MEDIUM, HIGH, CRITICAL) and blocks merging if destructive configuration changes are detected.
 
-### 1.2 Visual Regression Testing (`drupal-browser`)
-* **Goal**: Automated visual audit of critical site pages before and after deployment using persistent Playwright sessions.
-* **CI Pipeline Workflow**:
-  1. **`drupal-browser`**: Launches headless Chromium session (`open_page_session`) and captures full-page snapshots/screenshots (`capture_full_page_screenshot`, `capture_page_snapshot`) of benchmark URLs (Homepage, User Dashboard, Checkout, Views listings) on standard viewport sizes.
-  2. **Comparison & DOM Excerpting**: Compares visual outputs against baseline artifacts and uses `inspect_dom_excerpt` / `inspect_layout` to identify broken layouts, overlapping elements, or missing assets post-deployment.
-  3. **Artifact Output**: Uploads side-by-side screenshot comparisons and layout diff summaries to the CI job artifacts.
-
-### 1.3 Auto-Documentation Generator
+### 1.2 Auto-Documentation Generator
 * **Goal**: Automated maintenance of living codebase documentation (`ARCHITECTURE.md`, `ENTITY_SCHEMA.md`) during CI/CD builds.
 * **CI Pipeline Workflow**:
   1. **`drupal-content`**: Runs `inspect_entity_types`, `inspect_bundles`, `inspect_fields`, and `inspect_reference_graph` to compile an updated structural map of content models.

@@ -1,6 +1,6 @@
 # Drupal MCP Forge
 
-A suite of **7 Model Context Protocol (MCP) servers** for Drupal 10/11 development, codebase analysis, debugging, operations, rendering, database diagnostics, and browser auditing. All servers are written in PHP, with drupal-browser utilizing a persistent Node.js/Playwright sidecar to execute browser auditing tasks.
+A suite of **7 Model Context Protocol (MCP) servers** for Drupal 10/11 development, codebase analysis, debugging, operations, rendering, database diagnostics, and test execution. All servers are written in PHP.
 
 ---
 
@@ -16,7 +16,7 @@ The tools are divided into separate servers depending on their execution require
 | **[drupal-ops](drupal-ops/README.md)** | Operations & Debug | Watchdog, queues, cron, caches, updates, health, modules, services, plugins, and routes. | Drupal runtime via Drush + DB |
 | **[drupal-render](drupal-render/README.md)** | Rendering & Theming | Themes, render arrays, template suggestions, preprocess chains, libraries, blocks, and SDCs. | Drupal runtime via Drush + DB |
 | **[drupal-db-ops](drupal-db-ops/README.md)** | Database-Only subset | SQL diagnostics and config drift checks through direct PDO; no Drupal kernel or Drush. | PHP + PDO + settings.php |
-| **[drupal-browser](drupal-browser/README.md)** | Browser Auditing | Stateful Playwright sessions, screenshots, DOM excerpts, layout metrics, and page snapshots. | PHP + Node.js + Playwright |
+| **[drupal-testing](drupal-testing/README.md)** | QA & Test Execution | Test capability inspection, discovery, selection, scaffolding, execution, quality checks, and artifacts. | PHP plus configured project test runners |
 
 ---
 
@@ -27,23 +27,13 @@ All servers are distributed as PHP packages via [Packagist](https://packagist.or
 ### Option 1: Local Installation (Recommended)
 Install the servers as development dependencies inside your specific Drupal project repository:
 ```bash
-composer require --dev drupal-mcp/static drupal-mcp/config drupal-mcp/content drupal-mcp/ops drupal-mcp/render drupal-mcp/db-ops drupal-mcp/browser
-
-# Required for drupal-browser after Composer installation:
-cd vendor/drupal-mcp/browser
-npm install
-npx playwright install chromium
+composer require --dev drupal-mcp/static drupal-mcp/config drupal-mcp/content drupal-mcp/ops drupal-mcp/render drupal-mcp/db-ops drupal-mcp/testing
 ```
 
 ### Option 2: Global Installation
 To install the servers globally on your local machine:
 ```bash
-composer global require drupal-mcp/static drupal-mcp/config drupal-mcp/content drupal-mcp/ops drupal-mcp/render drupal-mcp/db-ops drupal-mcp/browser
-
-# Required for drupal-browser after Composer installation:
-cd ~/.composer/vendor/drupal-mcp/browser
-npm install
-npx playwright install chromium
+composer global require drupal-mcp/static drupal-mcp/config drupal-mcp/content drupal-mcp/ops drupal-mcp/render drupal-mcp/db-ops drupal-mcp/testing
 ```
 
 ---
@@ -76,11 +66,8 @@ Locally installed servers can auto-detect the project root directory. Use the ex
     "drupal-db-ops": {
       "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-db-ops"
     },
-    "drupal-browser": {
-      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-browser",
-      "env": {
-        "ARTIFACTS_DIR": "/absolute/path/to/project/.artifacts/browser"
-      }
+    "drupal-testing": {
+      "command": "/absolute/path/to/project/vendor/bin/drupal-mcp-testing"
     }
   }
 }
@@ -105,7 +92,7 @@ Terminal clients (like Codex CLI) will detect the project from the current worki
 }
 ```
 
-The six PHP servers resolve the root on the first tool call via: `PROJECT_ROOT` env, `--project-root`, the local vendor installation path, CWD ancestry, and finally the MCP client's workspace roots (`roots/list`). If a root cannot be detected, the tool returns a clean `ENV_NOT_READY` error instead of the server failing to start. `DRUPAL_ROOT` is inferred from `web/core`, `docroot/core`, or the project root. Drush-backed servers also accept an optional `DRUSH_OPTIONS_URI` or `DRUSH_URI`, forwarded as `--uri`; leave it unset unless you need it, since a wrong value affects URL generation without failing loudly. `drupal-browser` is independent of project-root detection and uses `ARTIFACTS_DIR` for screenshots.
+The servers resolve the root on the first tool call via: `PROJECT_ROOT` env, `--project-root`, the local vendor installation path, CWD ancestry, and finally the MCP client's workspace roots (`roots/list`). If a root cannot be detected, the tool returns a clean `ENV_NOT_READY` error instead of the server failing to start. `DRUPAL_ROOT` is inferred from `web/core`, `docroot/core`, or the project root. Drush-backed servers also accept an optional `DRUSH_OPTIONS_URI` or `DRUSH_URI`, forwarded as `--uri`; leave it unset unless you need it, since a wrong value affects URL generation without failing loudly.
 
 See each package README for the exact tool inputs, outputs, runtime prerequisites, and examples.
 
@@ -122,10 +109,6 @@ To contribute or run tests locally inside this workspace:
        echo "Installing PHP dependencies for $dir..."
        composer install -d "$dir"
      fi
-     if [ -f "$dir/package.json" ]; then
-       echo "Installing Node dependencies for $dir..."
-       (cd "$dir" && npm install)
-     fi
    done
    ```
 2. The package [shared-args](shared-args) is a local dependency linked in each server's `composer.json` using a path repository.
@@ -137,10 +120,9 @@ To contribute or run tests locally inside this workspace:
    php drupal-ops/tests/run_smoke_tests.php
    php drupal-content/tests/run_smoke_tests.php
    php drupal-render/tests/run_smoke_tests.php
-   php drupal-browser/tests/run_smoke_tests.php
+   php drupal-testing/tests/run_smoke_tests.php
    ```
 
-   The browser smoke test uses a mock adapter and does not require Chromium. Live browser operation still requires the Node.js and Playwright setup described above.
    Or run the unit tests for the shared component:
    ```bash
    php shared-args/tests/run_tests.php

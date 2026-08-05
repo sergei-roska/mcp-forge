@@ -1,6 +1,6 @@
 # Agent Skills & Recipes Specification
 
-This document details the core agent skills and recipes designed for the **Drupal MCP Forge** ecosystem. These specifications provide step-by-step procedures and blast-radius safeguards for AI agents operating on Drupal 10/11 codebases using the 7 MCP servers (`drupal-static`, `drupal-config`, `drupal-content`, `drupal-ops`, `drupal-render`, `drupal-db-ops`, `drupal-browser`).
+This document details the core agent skills and recipes designed for the **Drupal MCP Forge** ecosystem. These specifications provide step-by-step procedures and blast-radius safeguards for AI agents operating on Drupal 10/11 codebases using the 6 MCP servers (`drupal-static`, `drupal-config`, `drupal-content`, `drupal-ops`, `drupal-render`, `drupal-db-ops`).
 
 ---
 
@@ -14,8 +14,7 @@ This document details the core agent skills and recipes designed for the **Drupa
   * `[component-name].css` / `[component-name].js` (Scoped assets)
 * **MCP Server Workflow**:
   1. **`drupal-render`**: Calls `inspect_sdc_components` to discover existing component structures, naming conventions, and theme Twig namespaces.
-  2. **`drupal-browser`**: (Optional) Captures DOM excerpts or visual layout references if converting existing HTML/Figma previews into SDC.
-  3. **Code Generation**: Builds valid JSON Schema prop definitions (types, titles, defaults, required fields) and Twig markup with proper `escape` and `component` filters.
+  2. **Code Generation**: Builds valid JSON Schema prop definitions (types, titles, defaults, required fields) and Twig markup with proper `escape` and `component` filters.
 * **Safety & Verification**: Validates schema syntax, ensures prop types map to valid Drupal rendering types, and verifies component availability in the theme registry.
 
 ### 1.2 Migration Helper (Drupal Migrate API)
