@@ -15,6 +15,8 @@ use DrupalMcp\Static\Tools\FindDrushCommands;
 use DrupalMcp\Static\Tools\TraceRuntimeToCode;
 use DrupalMcp\Static\Tools\SummarizeCodeInventory;
 use DrupalMcp\Static\Tools\ReadSyncConfig;
+use DrupalMcp\Static\Tools\ClassifyChangeset;
+use DrupalMcp\Static\Tools\TraceCodeReferences;
 
 $fixtureDir = __DIR__ . '/fixtures/drupal';
 echo "Initializing FileAdapter with fixture root: $fixtureDir\n";
@@ -240,6 +242,33 @@ $tests = [
             throw new \Exception("Expected site name 'Mock Drupal Site', got '$siteName'.");
         }
         echo "  [PASS] Successfully read system.site sync config and values match.\n";
+    },
+
+    'classify_changeset' => function() use ($adapter) {
+        $tool = new ClassifyChangeset($adapter);
+        $res = $tool->execute(mode: 'worktree');
+        assertEnvelope($res, 'classify_changeset');
+        if (!isset($res['data']['mode']) || !isset($res['data']['surfaces']) || !isset($res['data']['files'])) {
+            throw new \Exception("Expected data keys mode, surfaces, files in classify_changeset output.");
+        }
+        echo "  [PASS] ClassifyChangeset returned valid envelope structure.\n";
+    },
+
+    'trace_code_references' => function() use ($adapter) {
+        $tool = new TraceCodeReferences($adapter);
+        
+        // Empty symbol error check
+        $errRes = $tool->execute('');
+        if ($errRes['ok'] !== false || ($errRes['errors'][0]['code'] ?? '') !== 'INVALID_ARGUMENT') {
+            throw new \Exception("Expected INVALID_ARGUMENT error envelope for empty symbol.");
+        }
+
+        $res = $tool->execute('test_module', symbol_type: 'php_symbol', limit: 1);
+        assertEnvelope($res, 'trace_code_references');
+        if (!isset($res['counts']['truncated']) || !isset($res['counts']['total'])) {
+            throw new \Exception("Expected counts keys truncated and total in trace_code_references.");
+        }
+        echo "  [PASS] TraceCodeReferences handled empty input error and returned valid envelope structure.\n";
     }
 ];
 

@@ -23,7 +23,10 @@ The procedure (below) is identical in both modes. Only the materialization of th
 For ordinary tickets, executed in the current session on the current model.
 
 - Output: an execution plan **in chat** — concise, stepwise, reviewable.
-- No file is created.
+- No plan file is created. The requirement ledger is the one exception: it is always
+  materialized on disk regardless of mode (see Requirement Ledger below), because
+  `dev-testcode`, `dev-validatecode`, and `ticket-handoff` consume it independently of
+  which output mode produced it.
 - Ends with a self-assessment (see Escalation Self-Assessment).
 
 ### `spec` mode
@@ -32,6 +35,9 @@ For complex tickets, typically run on a stronger model, producing a handoff arti
 
 - Output: an Implementation Spec **file**, never chat text.
 - **Create the file `specs/<TICKET-ID>.md` on disk**, using whatever file-writing mechanism the environment provides (built-in file tool, `apply_patch`, shell/python, MCP filesystem — the mechanism does not matter; the file does).
+- The requirement ledger (`specs/<TICKET-ID>.requirements.yml`) is written alongside it,
+  not embedded in it - see Requirement Ledger below. The spec file's own Acceptance
+  Criteria section references the same IDs; it does not restate their fields.
 - **Do NOT print the spec body — or any of its sections — into the chat.** The user opens the file; chat duplication is noise.
 - Chat output after writing, maximum 5 lines:
   1. the file path
@@ -88,6 +94,10 @@ Restate what must become true when the task is done. The author's implementation
 
 Falsifiable, checkable by test, inspection, command output, or a short manual scenario. In `spec` mode: minimum 5 unless the task is truly tiny.
 
+Mint a stable ID for each criterion now: `<TICKET-ID>-AC-NN`, two-digit, in the order
+written. IDs are minted exactly once per ticket, in both modes, and never renumbered by
+a later run - see Requirement Ledger below for what happens on a re-run.
+
 ### 4. Map every ticket entity to a real system object
 
 Every noun in the ticket ("the news block", "the filter", "the field") must be resolved to an exact object (`views.view.news`, display `block_2`, `field.field.node.article.field_date`) — **by inspection, not by assumption**. Inspect the repository and runtime config as needed; this inspection is for authoring, not for beginning implementation.
@@ -103,7 +113,74 @@ Two kinds of uncertainty, two different treatments:
 
 ### 6. Produce the output for the active mode
 
-Plan in chat, or spec file per the rules above.
+Plan in chat, or spec file per the rules above. In both modes, write the requirement
+ledger per the format below - this is the step that resolves the previously unfulfilled
+"no file is created" rule for `plan` mode.
+
+---
+
+## Requirement Ledger (`specs/<TICKET-ID>.requirements.yml`)
+
+This file is the single source of stable requirement identity for everything downstream
+of intake: `dev-testcode` reads it to select test levels and establish a meaningful Red;
+`dev-validatecode` reads it to build the Traceability Matrix and compute the aggregate
+verdict; `ticket-handoff` reads it to draft the Jira update. All three already assume its
+existence and degrade to `BLOCKED` when it is absent - this section defines what actually
+produces it.
+
+**When it is written:** at step 6, in both `plan` and `spec` mode, after step 3 has
+minted IDs. It is the one artifact this procedure always materializes on disk,
+independent of output mode.
+
+**Schema:**
+
+```yaml
+ticket_id: <TICKET-ID>
+revision: 1                     # bumped whole-file on every /start-ticket re-run that
+                                 # changes an existing requirement's statement or actor
+do_not_touch:                   # top-level; mirrors the spec's blast-radius findings
+  - <exact object or path, if any were found; omit the key entirely if none>
+requirements:
+  - id: <TICKET-ID>-AC-01
+    revision: 1                 # per-requirement; bumped only when THIS item's
+                                 # statement or actor changes on a later run
+    status: mandatory           # mandatory | advisory
+    provenance: ticket_body     # see Provenance enum below
+    source: <exact pointer>     # see Provenance enum below
+    actor: <who/what triggers this behavior, e.g. "authenticated editor", "anonymous", "cron">
+    statement: <the falsifiable acceptance criterion, verbatim from step 3>
+    retired: false              # true only via the Retirement rule below; never delete an ID
+```
+
+**Provenance enum and matching `source` pointer:**
+
+| `provenance` | `source` example |
+|---|---|
+| `ticket_body` | `description` or `summary` |
+| `structural_field` | `acceptance_criteria` (a Jira custom field, not prose) |
+| `comment` | `comment:10452` |
+| `linked_issue` | `linked:ABC-1083` |
+| `attachment` | `attachment:design-v2.pdf` |
+| `user_clarification` | `chat:<step-5-clarifying-question-summary>` |
+| `agent_inferred` | a one-line reason the agent inferred it rather than reading it |
+
+This enum is exhaustive; do not invent a new provenance value. Use `agent_inferred`
+sparingly and only when step 5 (Ambiguity gate) did not surface it as blocking.
+
+**Revision rule:** a later `/start-ticket` run on the same `<TICKET-ID>` reuses every
+existing ID. It never renumbers or reassigns one. Changing a requirement's `statement` or
+`actor` bumps that requirement's `revision` (and the file-level `revision`); adding a new
+criterion appends the next `-AC-NN` without touching existing IDs.
+
+**Retirement rule:** if a re-run determines an existing requirement no longer applies,
+set `retired: true` on it. Do not delete the entry - a validation run or ticket update
+that still names the ID must be able to resolve it and see why it stopped applying.
+
+**Mandatory vs advisory:** `mandatory` requirements participate in `dev-validatecode`'s
+aggregate verdict (`FAIL` > `BLOCKED` > `PASS`); `advisory` ones are recorded and reported
+but do not block the gate on their own. Default to `mandatory`; use `advisory` only when
+step 2 (goal vs. implementation hints) or step 5 identified the criterion as a hint rather
+than a hard requirement.
 
 ---
 
@@ -170,6 +247,9 @@ Desired Behavior
 
 Acceptance Criteria (verifiable)
 - Falsifiable checklist; minimum 5 items unless truly tiny.
+- Prefix each item with its ledger ID (`<TICKET-ID>-AC-NN`, see Requirement Ledger).
+  This section states the criterion in context for a human reader; the ledger file is
+  the field-level source of truth for revision, provenance, actor, and status.
 
 Implementation Plan
 - Linear steps; per step: goal, files/objects to touch, exact change.

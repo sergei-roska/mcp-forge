@@ -1,3 +1,4 @@
 interface:
   display_name: "Drupal Migration"
-  short_description: "Migrate API: source/process/destination plugins, YAML config, and drush migrate commands"
+  short_description: "Migrate API source, process, and destination plugins, YAML config, and Drush migration commands"
+  default_prompt: "Use $drupal-migration to build, configure, or debug Drupal Migrate API pipelines and plugins, without altering core migration modules."

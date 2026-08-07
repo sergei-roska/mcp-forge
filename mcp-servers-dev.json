@@ -70,6 +70,17 @@
         "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web",
         "DRUPAL_TESTING_ARTIFACTS_DIR": "/absolute/path/to/your/drupal/project/.mcp-artifacts/drupal-testing"
       }
+    },
+    "drupal-sandbox": {
+      "command": "php",
+      "args": [
+        "/home/sr/Projects/Workspace/mcp-forge/drupal-sandbox/bin/server.php"
+      ],
+      "env": {
+        "PROJECT_ROOT": "/absolute/path/to/your/drupal/project",
+        "DRUPAL_ROOT": "/absolute/path/to/your/drupal/project/web"
+      }
     }
   }
 }
+

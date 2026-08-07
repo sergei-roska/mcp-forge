@@ -19,6 +19,7 @@ use DrupalMcp\Ops\Tools\InspectServices;
 use DrupalMcp\Ops\Tools\InspectPlugins;
 use DrupalMcp\Ops\Tools\InspectRoutes;
 use DrupalMcp\Ops\Tools\SearchRuntimeObjects;
+use DrupalMcp\Ops\Tools\InspectRuntimeLogs;
 use DrupalMcp\SharedArgs\SharedArgsSchema;
 
 // Project root resolution is lazy: the server always starts, and the root is
@@ -33,6 +34,7 @@ $container = new \Mcp\Capability\Registry\Container();
 $builder = Server::builder()
     ->setServerInfo('drupal-ops', '0.1.0')
     ->setContainer($container);
+
 
 // Register Tools
 
@@ -249,5 +251,22 @@ $builder->addTool(
     ]
 );
 
+$inspectRuntimeLogs = new InspectRuntimeLogs($adapter);
+$container->set(InspectRuntimeLogs::class, $inspectRuntimeLogs);
+$builder->addTool(
+    handler: [InspectRuntimeLogs::class, 'execute'],
+    name: 'inspect_runtime_logs',
+    description: 'Inspect non-bootstrap runtime log sources (CLI PHP, PHP-FPM, webserver, container stderr) without requiring Drupal bootstrap.',
+    inputSchema: [
+        'type' => 'object',
+        'properties' => [
+            'source' => ['type' => 'string', 'default' => 'auto', 'description' => 'Log source to inspect: cli_php, php_fpm, webserver, container_stderr, or auto.'],
+            'limit'  => ['type' => 'integer', 'default' => 100, 'description' => 'Max lines to read from log end.'],
+            'query'  => ['type' => 'string', 'description' => 'Substring filter matched against log lines.'],
+        ]
+    ]
+);
+
 $server = $builder->build();
+
 $server->run(new StdioTransport());

@@ -1,7 +1,8 @@
 ---
-name: drupal-static-analysis
+name: drupal-static
 description: Perform rapid offline static analysis of a Drupal codebase using AST and YAML parsing without bootstrapping Drupal, connecting to a database, or running Drush. Use when locating hooks, services, plugins, preprocess functions, routes, forms, or reading sync configuration statically.
 ---
+
 
 # Drupal Static Codebase Analysis
 

@@ -49,6 +49,52 @@ class DrushAdapter {
     }
 
     /**
+     * Get runtime logs from container or local webserver.
+     */
+    public function getLogs(string $source = 'auto', int $limit = 100, ?string $query = null): array {
+        $this->ensureResolved();
+        $env = $this->detectEnvironment();
+
+        $service = match ($source) {
+            'database', 'db' => ($env === 'lando' ? 'database' : 'db'),
+            default => ($env === 'lando' ? 'appserver' : 'web'),
+        };
+
+        $cmd = [];
+        if ($env === 'lando') {
+            $cmd = ['lando', 'logs', '-s', $service, '-n', (string)$limit];
+        } elseif ($env === 'ddev') {
+            $cmd = ['ddev', 'logs', '-s', $service, '-n', (string)$limit];
+        } else {
+            $iniLog = ini_get('error_log');
+            if ($iniLog && file_exists($iniLog) && is_readable($iniLog)) {
+                $lines = @file($iniLog, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+                if ($query) {
+                    $lines = array_filter($lines, fn($line) => stripos($line, $query) !== false);
+                }
+                return array_slice($lines, -$limit);
+            }
+            return [];
+        }
+
+        $process = new Process($cmd, $this->projectRoot);
+        $process->setTimeout(15.0);
+        $process->run();
+
+        if (!$process->isSuccessful()) {
+            return [];
+        }
+
+        $output = trim($process->getOutput());
+        $lines = explode("\n", $output);
+        if ($query) {
+            $lines = array_filter($lines, fn($line) => stripos($line, $query) !== false);
+        }
+        return array_slice($lines, -$limit);
+    }
+
+
+    /**
      * Evaluate dynamic PHP in Drupal runtime and return decoded JSON array.
      * Params are injected via base64-encoded JSON at the top of the wrapper.
      */

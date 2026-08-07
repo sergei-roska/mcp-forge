@@ -118,6 +118,21 @@ A stronger recommendation must cite at least one concrete trigger. **Prefer meas
 - security, permissions, migration, or rollout implications
 - expected long-running agentic session
 
+**When `drupal-static:classify_changeset` or `drupal-testing:select_tests_for_changeset`
+has already run for this task, read their counts as the measured trigger instead of
+estimating by eye:**
+
+| Tool field | Feeds this trigger |
+|---|---|
+| `classify_changeset`: number of distinct `surface` values across `data.surfaces` | "change spans multiple subsystems or layers" - more than one surface class touched is the measured form of this trigger |
+| `classify_changeset`: combined length of `required_specialists` + `optional_specialists` | "target config/objects with multiple consumers (blast radius > 1)" - more than one specialist route implies more than one consumer |
+| `classify_changeset`: `counts.truncated: true`, or a `worktree`/`staged` diff that could not be scoped to a bounded range | treat as "unfamiliar codebase / weak conventions" until the full changeset is actually enumerated - do not escalate on a guess when the tool can just be re-run without truncation |
+| `select_tests_for_changeset`: non-empty list of affected surfaces with no known tests | "unfamiliar codebase / missing tests / weak conventions" - a directly measured count, not an impression |
+
+A single surface with a single required specialist and full test coverage is not a
+trigger by itself; these fields raise or confirm a trigger, they do not manufacture one
+from a small, well-scoped change.
+
 ### Rule 7: Downgrade must name its reason
 
 Bounded scope, obvious implementation, one or two files, low reasoning load, budget conservation priority.

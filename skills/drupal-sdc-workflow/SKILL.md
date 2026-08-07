@@ -32,30 +32,30 @@ If the task is mainly about accessibility semantics or keyboard behavior inside 
 
 ## Retrieval Model
 
-Two tracks answer different questions. Neither replaces the other, and neither replaces just knowing SDC basics (props, slots, `component.yml`, `{provider}:{component}` addressing) — assume that part is already known.
+Two tracks answer different questions. Neither replaces the other, and neither replaces just knowing SDC basics (props, slots, `component.yml`, `{provider}:{component}` addressing) - assume that part is already known.
 
-**Spec track — "what does SDC actually support right now, and what's the documented-correct shape?"**
-Use Context7 (`/drupal/drupal`) or the Drupal.org docs below for anything version-sensitive or anything not already established in this codebase — schema syntax, variant support, the render-element API, override mechanics. Don't hardcode version-gated facts here; they go stale, and Context7's answer can still be for a different minor than what this project runs — cross-check against the project's actual installed core version before relying on either. Ask instead of trusting memory on:
+**Spec track - "what does SDC actually support right now, and what's the documented-correct shape?"**
+Use Context7 (`/drupal/drupal`) or the Drupal.org docs below for anything version-sensitive or anything not already established in this codebase - schema syntax, variant support, the render-element API, override mechanics. Don't hardcode version-gated facts here; they go stale, and Context7's answer can still be for a different minor than what this project runs - cross-check against the project's actual installed core version before relying on either. Ask instead of trusting memory on:
 - current SDC schema/`component.yml` syntax
 - whether variants, or a given API, are supported on the project's actual installed Drupal version
 - the PHP render-element pattern for assembling a component from a render array
 
-Docs: [Main Guide](https://www.drupal.org/docs/develop/theming-drupal/using-single-directory-components) · [Props and Slots](https://www.drupal.org/docs/develop/theming-drupal/using-single-directory-components/what-are-props-and-slots-in-drupal-sdc-theming) · [API](https://www.drupal.org/docs/develop/theming-drupal/using-single-directory-components/api-for-single-directory-components)
+Docs: [Main Guide](https://www.drupal.org/docs/develop/theming-drupal/using-single-directory-components) | [Props and Slots](https://www.drupal.org/docs/develop/theming-drupal/using-single-directory-components/what-are-props-and-slots-in-drupal-sdc-theming) | [API](https://www.drupal.org/docs/develop/theming-drupal/using-single-directory-components/api-for-single-directory-components)
 
-**Local-state track — "what does this project already do, and what would be inconsistent with it?"**
+**Local-state track - "what does this project already do, and what would be inconsistent with it?"**
 Context7 cannot answer this; it doesn't know this codebase. If not connected, fall back to `grep`/`find` over `components/` and say so in the output rather than skipping the check.
-- **`drupal-render`** MCP — `inspect_sdc_components` for the live component registry (existing names, providers, prop/slot shapes); `inspect_themes` / `inspect_theme_state` to confirm the active theme. Requires a booted Drupal; if unavailable, read `*.component.yml` files directly.
-- **`local-memory-search`** MCP — `search_similar` against the closest existing component, to match this theme's prop/slot naming and SCSS layout instead of inventing a new convention. If the index is unembedded or keyword-only, say so rather than treating a thin result as "nothing similar exists."
-- **`web-observe-capture`** MCP — only when converting existing rendered markup into an SDC, to capture the source DOM/visual reference. Always close a session you open (there's no tool to list a leaked one), and confirm you landed on the intended page via `title`, not `url` (redirects are followed silently and `url` just echoes the request).
+- **`drupal-render`** MCP - `inspect_sdc_components` for the live component registry (existing names, providers, prop/slot shapes); `inspect_themes` / `inspect_theme_state` to confirm the active theme. Requires a booted Drupal; if unavailable, read `*.component.yml` files directly.
+- **`local-memory-search`** MCP - `search_similar` against the closest existing component, to match this theme's prop/slot naming and SCSS layout instead of inventing a new convention. If the index is unembedded or keyword-only, say so rather than treating a thin result as "nothing similar exists."
+- **`web-observe-capture`** MCP - only when converting existing rendered markup into an SDC, to capture the source DOM/visual reference. Always close a session you open (there's no tool to list a leaked one), and confirm you landed on the intended page via `title`, not `url` (redirects are followed silently and `url` just echoes the request).
 
 See `references/sdc-risk-map.md` for this project's standing positions where they diverge from or aren't obvious from the spec.
 
 ## Project Conventions (house rules, not Drupal defaults)
 
-These are deliberate choices, not platform behavior — don't cite them as "how Drupal works":
+These are deliberate choices, not platform behavior - don't cite them as "how Drupal works":
 
 - `include()` is preferred over the `{% include %}` tag.
-- Isolated composition is this project's safe default — Drupal's actual default is to inherit
+- Isolated composition is this project's safe default - Drupal's actual default is to inherit
   the parent Twig context. Two different constructs, don't conflate them:
   `include('provider:component', with_context: false)` (an argument to the function) vs
   `embed 'provider:component' only` (a keyword on the tag).
@@ -65,11 +65,11 @@ These are deliberate choices, not platform behavior — don't cite them as "how 
 
 Where SDC deliberately diverges from a heavily-documented classic Drupal pattern, worth
 stating explicitly because the old pattern's sheer volume in training data and prior art
-pulls toward it out of habit, even when the newer rule is known. One entry so far — add more
+pulls toward it out of habit, even when the newer rule is known. One entry so far - add more
 here as they're found rather than opening a new section per trap.
 
 - **The SDC component template has no `hook_preprocess_HOOK`.** That's specific to the
-  template, not a ban on preprocessing in general — shaping data before it reaches the
+  template, not a ban on preprocessing in general - shaping data before it reaches the
   component, in the calling code or render array, is normal and expected. Reaching for a
   preprocess hook to shape data *inside* the component boundary is the classic-theming reflex
   to avoid; pass the shaped data through props or slots instead.
@@ -77,7 +77,7 @@ here as they're found rather than opening a new section per trap.
 ## Workflow
 
 1. **Place.** `components/` directory, self-contained per component, ASCII stable machine names. `{name}.twig`, not `.html.twig`.
-2. **Contract first.** Write/update `*.component.yml` before touching Twig. If there are no props, declare that explicitly as an empty schema object rather than omitting the section — confirm the exact shape via Context7, a bare `props:` key is not the same thing as a valid empty schema.
+2. **Contract first.** Write/update `*.component.yml` before touching Twig. If there are no props, declare that explicitly as an empty schema object rather than omitting the section - confirm the exact shape via Context7, a bare `props:` key is not the same thing as a valid empty schema.
 3. **Twig.** Isolated composition per the Project Conventions above. Pass rich markup/nested components through slots, not string props.
 4. **Assets.** Component-local by default; `libraryOverrides` in the component definition for extra deps; theme-level `libraries-override`/`libraries-extend` only for changing an upstream library.
 5. **Override boundaries.** Only themes can override or replace another component via `replaces`; modules can still define their own components, just not override someone else's. Before using `replaces` or a variant, confirm current-version support via the spec track.
@@ -88,14 +88,14 @@ here as they're found rather than opening a new section per trap.
 1. `*.component.yml` exists and matches the component machine name.
 2. Required props are declared and exercised by at least one real call site.
 3. Slot content renders through `embed`/slot variables, not escaped string props.
-4. The component was actually called with `with_context: false` / `embed ... only` and no matching parent variables in scope, and still renders correctly — verified by calling it that way, not by eyeballing the template.
+4. The component was actually called with `with_context: false` / `embed ... only` and no matching parent variables in scope, and still renders correctly - verified by calling it that way, not by eyeballing the template.
 5. Asset attachments resolve from the intended library source, loaded exactly once.
 6. No new `|raw` shortcut was introduced where a slot would be correct.
 7. Cache rebuild completed through the project's standard command path.
 8. If replacement is involved, `replaces` and schema compatibility were both reviewed against the current Drupal version.
-9. Component registration reconfirmed post-rebuild via `inspect_sdc_components` (or a real call-site render if MCP is unavailable) — this is a live-registry check, not a substitute for 1–7.
+9. Component registration reconfirmed post-rebuild via `inspect_sdc_components` (or a real call-site render if MCP is unavailable) - this is a live-registry check, not a substitute for 1-7.
 
 ## References
 
-- `references/sdc-risk-map.md` — this project's standing positions, kept separate from anything Context7 already covers.
+- `references/sdc-risk-map.md` - this project's standing positions, kept separate from anything Context7 already covers.
 - Pair with `a11y-frontend-twig` when markup or interaction semantics are part of the change.

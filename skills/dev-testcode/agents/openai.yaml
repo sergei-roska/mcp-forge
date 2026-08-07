@@ -1,0 +1,4 @@
+interface:
+  display_name: "Drupal Dev Test Code"
+  short_description: "Accelerate feature creation via TDD, test level selection, and fixture scaffolding"
+  default_prompt: "Use $dev-testcode to scaffold test skeletons, select test levels, and validate TDD execution states."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Drupal Dev Ship Code"
+  short_description: "Validate branch policies, commit conventions, PR descriptions, and CI status before shipping"
+  default_prompt: "Use $dev-shipcode to validate branch policies, PR proposals, and CI workflow status before pushing code or merging PRs."

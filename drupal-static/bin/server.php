@@ -17,7 +17,10 @@ use DrupalMcp\Static\Tools\FindDrushCommands;
 use DrupalMcp\Static\Tools\TraceRuntimeToCode;
 use DrupalMcp\Static\Tools\SummarizeCodeInventory;
 use DrupalMcp\Static\Tools\ReadSyncConfig;
+use DrupalMcp\Static\Tools\ClassifyChangeset;
+use DrupalMcp\Static\Tools\TraceCodeReferences;
 use DrupalMcp\SharedArgs\SharedArgsSchema;
+
 
 // Project root resolution is lazy: the server always starts, and the root is
 // auto-detected on the first tool call (PROJECT_ROOT env -> --project-root ->
@@ -135,5 +138,39 @@ $builder->addTool(
     ]
 );
 
+$classifyChangeset = new ClassifyChangeset($adapter);
+$container->set(ClassifyChangeset::class, $classifyChangeset);
+$builder->addTool(
+    handler: [ClassifyChangeset::class, 'execute'],
+    name: 'classify_changeset',
+    description: 'Classify Git changeset into Drupal surfaces and map recommended specialist audit routes.',
+    inputSchema: [
+        'type' => 'object',
+        'properties' => [
+            'mode' => ['type' => 'string', 'default' => 'worktree', 'description' => 'Git diff mode: staged, worktree, or range.'],
+            'base' => ['type' => 'string', 'description' => 'Base commit/branch when mode is range.'],
+            'head' => ['type' => 'string', 'description' => 'Head commit/branch when mode is range.'],
+        ]
+    ]
+);
+
+$traceCodeReferences = new TraceCodeReferences($adapter);
+$container->set(TraceCodeReferences::class, $traceCodeReferences);
+$builder->addTool(
+    handler: [TraceCodeReferences::class, 'execute'],
+    name: 'trace_code_references',
+    description: 'Trace static code references across PHP symbols, service IDs, routes, config keys, and templates.',
+    inputSchema: [
+        'type' => 'object',
+        'properties' => [
+            'symbol' => ['type' => 'string', 'description' => 'Target symbol name (class, service ID, route name, or config key).'],
+            'symbol_type' => ['type' => 'string', 'default' => 'auto', 'description' => 'Type of symbol: php_symbol, service, route, config, template, or auto.'],
+            'limit' => ['type' => 'integer', 'default' => 50, 'description' => 'Max reference edges to return.'],
+        ],
+        'required' => ['symbol']
+    ]
+);
+
 $server = $builder->build();
+
 $server->run(new StdioTransport());

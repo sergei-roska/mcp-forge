@@ -1,0 +1,4 @@
+interface:
+  display_name: "Drupal Ticket Handoff"
+  short_description: "Draft ticket updates with requirement verdicts, run IDs, and blocker details"
+  default_prompt: "Use $ticket-handoff to draft structured issue updates and validation summaries for ticket tracking."

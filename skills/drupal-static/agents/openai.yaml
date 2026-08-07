@@ -1,0 +1,4 @@
+interface:
+  display_name: "Drupal Static Analysis"
+  short_description: "Perform offline static analysis of hooks, services, plugins, routes, and config"
+  default_prompt: "Use $drupal-static to inspect Drupal codebases, hooks, services, routes, and config without bootstrapping Drupal."

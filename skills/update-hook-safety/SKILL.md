@@ -20,7 +20,7 @@ Author updates that remain diagnosable when Drupal no longer bootstraps and that
 - Never use raw SQL to mutate Drupal-managed entity or field storage. The mysql MCP surface is read-only evidence, not an implementation path.
 - Do not start or rebuild the local-memory index without explicit user approval.
 - Run project commands through Lando. Use MCP tools before shell commands when they answer the same question.
-- If a field storage type changes, read the project procedure at `.claude/agents/drupal-builder/rules/drupal-field-type-change.md` before planning. Reconcile that procedure with current Drupal documentation and the actual deployment order; do not copy its example blindly.
+- If the project defines a field type change procedure, read it before planning. Reconcile that procedure with current Drupal documentation and the actual deployment order; do not copy any example blindly.
 - Keep each update behavior-preserving and reviewable. Do not combine a schema or data-migration fix with unrelated modernization or style cleanup.
 
 ## Workflow

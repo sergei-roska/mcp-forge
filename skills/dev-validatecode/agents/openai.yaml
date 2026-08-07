@@ -1,0 +1,4 @@
+interface:
+  display_name: "Drupal Dev Validate Code"
+  short_description: "Pre-PR self-check and code-level QA gate evaluator"
+  default_prompt: "Use $dev-validatecode to run pre-PR checks, validate requirement traceability, and execute code-level QA gates."

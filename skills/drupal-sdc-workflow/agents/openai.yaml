@@ -1,0 +1,4 @@
+interface:
+  display_name: "Drupal SDC Workflow"
+  short_description: "Design, create, compose, override, and validate Single-Directory Components"
+  default_prompt: "Use $drupal-sdc-workflow to design, create, compose, or override Drupal Single-Directory Components."

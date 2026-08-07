@@ -16,11 +16,11 @@ this skill blocks.
 ## Procedure
 
 1. **Identify the generator** - pick the matching `drush generate` machine name (module,
-   controller, form-*, service, entity:*, plugin:*, test:*, …). If unsure which generator
+   controller, form-*, service, entity:*, plugin:*, test:*, ...). If unsure which generator
    or which prompts it needs, run `lando drush generate <name> --help` or
    `lando drush generate <name> -vvv --dry-run` first. Do not invent a file tree by hand.
 2. **Run non-interactive** - always
-   `lando drush generate <name> --answers='{…}'` (or repeated `--answer=`). Interactive
+   `lando drush generate <name> --answers='{...}'` (or repeated `--answer=`). Interactive
    generate without answers is forbidden; prompts hang the agent.
 3. **Verify** - confirm the expected files exist on disk (paths from the generator output
    or a quick listing). Do not assume success from a zero exit alone if no files appeared.

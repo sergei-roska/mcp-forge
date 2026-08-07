@@ -1,0 +1,4 @@
+interface:
+  display_name: "Drupal Twig"
+  short_description: "Implement Twig templates, preprocess functions, libraries, and theme settings"
+  default_prompt: "Use $drupal-twig to implement template overrides, preprocess functions, asset libraries, or theme settings, without altering SDC schemas."
