@@ -13,7 +13,10 @@
     "repositories": [
         {
             "type": "path",
-            "url": "../shared-args"
+            "url": "../shared-args",
+            "options": {
+                "symlink": false
+            }
         }
     ],
     "autoload": {

@@ -21,23 +21,28 @@ class TraceConfigDependencies {
         string $config_name,
         #[Schema(description: "Maximum depth for traversing transitive dependencies.")]
         int $max_depth = 3,
-        #[Schema(description: "Direction of trace: 'requires', 'required_by', or 'both'.")]
+        #[Schema(description: "Direction of trace: 'requires', 'required_by', or 'both'.", enum: ["requires", "required_by", "both"])]
         string $direction = 'both',
         ?RequestContext $context = null
     ): array {
+        if (!in_array($direction, ['requires', 'required_by', 'both'], true)) {
+            throw new \InvalidArgumentException("Direction must be one of: requires, required_by, both");
+        }
+
         $this->adapter->setRequestContext($context);
 
         try {
             $php = <<<PHP
 \$name = \$params['config_name'];
 \$max_depth = \$params['max_depth'];
+\$direction = \$params['direction'] ?? 'both';
 \$config = \\Drupal::config(\$name);
 if (\$config->isNew()) return ['error' => 'Config not found: ' . \$name];
 
 \$dependencies = \$config->get('dependencies') ?: [];
 \$dependents = [];
 
-if ('{$direction}' === 'required_by' || '{$direction}' === 'both') {
+if (\$direction === 'required_by' || \$direction === 'both') {
     \$all_config = \\Drupal::service('config.storage')->listAll();
     foreach (\$all_config as \$c_name) {
         \$c_data = \\Drupal::service('config.storage')->read(\$c_name);
@@ -61,7 +66,8 @@ PHP;
             try {
                 $result = $this->adapter->evaluate($php, [
                     'config_name' => $config_name,
-                    'max_depth' => $max_depth
+                    'max_depth' => $max_depth,
+                    'direction' => $direction,
                 ]);
                 
                 if (isset($result['error'])) {
